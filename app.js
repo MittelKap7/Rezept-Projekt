@@ -9,7 +9,12 @@ var esc = function (s) {
 };
 var LS_KEY = 'rezepte_state_v1';
 var PALETTE = ['#E8833A', '#B5472E', '#D9A441', '#6B8F4E', '#4F8A99', '#B8577A', '#8A6BB0', '#5E7B8C'];
-var FUNCTIONS = ['Heißluft', 'Grillen', 'Backen', 'Braten', 'Kochen', 'Dampfgaren', 'Anbraten', 'Köcheln', 'Combi-Gerichte', 'Combi-Crisp', 'Combi-Bake', 'Aufbacken', 'Warmhalten'];
+// Einstellung am Ninja: beim Rezept gespeichert, sonst Standard der Kategorie (Funktion).
+function setupOf(r) {
+  if (r.setup && r.setup.length) return r.setup;
+  if (r.dev === 'ninja' && typeof NINJA_SETUP !== 'undefined' && NINJA_SETUP[r.cat]) return NINJA_SETUP[r.cat].split('|');
+  return [];
+}
 
 var state, photos = {}, db = null;
 var ui = { cat: 'all', q: '', view: null };
@@ -117,7 +122,7 @@ function renderTabs() {
   var t = $('#tabs');
   t.innerHTML = state.devices.map(function (d) {
     return '<button class="tab' + (d.id === state.sel ? ' on' : '') + '" data-a="tab" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
-  }).join('');
+  }).join('') + '<button class="tab add" data-a="addDevice" aria-label="Neuen Bereich anlegen">+ Neu</button>';
 }
 function renderChips() {
   var d = dev();
@@ -188,7 +193,7 @@ function openDetail(id) {
   if (r.temp) facts += '<div class="fact"><small>Temperatur</small>' + esc(r.temp) + '</div>';
   if (r.serv) facts += '<div class="fact"><small>Portionen</small>' + esc(r.serv) + '</div>';
   if (r.fn) facts += '<div class="fact"><small>Funktion</small>' + esc(r.fn) + '</div>';
-  var c = catOf(r);
+  var c = catOf(r), setup = setupOf(r);
   showOverlay(
     '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="close">← Zurück</button>' +
     favBtn(r) + '</div>' +
@@ -196,6 +201,7 @@ function openDetail(id) {
     '<div class="pad"><div class="kicker">' + esc(c.name) + '</div>' +
     '<h2>' + esc(r.title) + '</h2>' + (facts ? '<div class="facts">' + facts + '</div>' : '') +
     '<div class="cookrow"><button class="btn primary big" data-a="cook" data-id="' + esc(r.id) + '">Kochen</button></div>' +
+    (setup.length ? '<div class="setup"><h3>So stellst du den Ninja ein</h3><ul>' + setup.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '') +
     '<h3>Zutaten</h3><ul class="ings">' + (r.ing || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
     '<h3>Zubereitung</h3><ol class="steps">' + (r.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
     '<div class="note">Zeiten und Temperaturen sind Richtwerte. Jedes Gerät gart etwas anders. Bitte zwischendurch nachsehen.</div>' +
@@ -225,8 +231,6 @@ function openForm(id) {
     '<span class="filebtn btn">Foto auswählen<input type="file" accept="image/*" id="photoIn"></span>' +
     '<button type="button" class="btn ghost" data-a="rmPhoto"' + (cur ? '' : ' hidden') + ' id="rmPhoto">Foto entfernen</button></div>' +
     '<label>Kategorie<select name="cat">' + cats + '</select></label>' +
-    '<label>Ninja-Funktion<input name="fn" list="fnList" value="' + esc(r ? r.fn : '') + '" placeholder="z. B. Heißluft"></label>' +
-    '<datalist id="fnList">' + FUNCTIONS.map(function (f) { return '<option value="' + esc(f) + '">'; }).join('') + '</datalist>' +
     '<div class="two"><label>Zeit in Minuten<input name="time" type="number" min="0" inputmode="numeric" value="' + esc(r ? r.time : '') + '"></label>' +
     '<label>Temperatur<input name="temp" value="' + esc(r ? r.temp : '') + '" placeholder="z. B. 200 °C"></label></div>' +
     '<label>Portionen<input name="serv" type="number" min="1" inputmode="numeric" value="' + esc(r ? r.serv : '') + '"></label>' +
@@ -241,7 +245,8 @@ function saveForm(form) {
   var title = String(fd.get('title') || '').trim();
   if (!title) { toast('Bitte einen Namen eingeben.'); return; }
   var data = {
-    title: title, cat: fd.get('cat'), fn: String(fd.get('fn') || '').trim(),
+    title: title, cat: fd.get('cat'),
+    fn: (dev().categories.find(function (c) { return c.id === fd.get('cat'); }) || {}).name || '',
     time: Number(fd.get('time')) || 0, temp: String(fd.get('temp') || '').trim(),
     serv: Number(fd.get('serv')) || 0, ing: lines(fd.get('ing')), steps: lines(fd.get('steps'))
   };
@@ -255,16 +260,20 @@ function saveForm(form) {
 /* ---------- Kochmodus ---------- */
 function startCook(id) {
   var r = byId(id); if (!r) return;
-  var steps = [{ t: 'Zutaten bereitlegen', list: r.ing || [] }];
+  var steps = [];
+  var setup = setupOf(r);
+  if (setup.length) steps.push({ t: 'Ninja einstellen', list: setup });
+  steps.push({ t: 'Zutaten bereitlegen', list: r.ing || [] });
+  var first = steps.length;
   (r.steps || []).forEach(function (s, i) { steps.push({ t: 'Schritt ' + (i + 1) + ' von ' + (r.steps.length), text: s }); });
-  cook = { id: id, i: 0, steps: steps };
+  cook = { id: id, i: 0, steps: steps, first: first };
   requestWake(); renderCook();
 }
 function renderCook() {
   var r = byId(cook.id), s = cook.steps[cook.i], last = cook.i === cook.steps.length - 1;
   var body = s.list ? '<ul>' + s.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="ctext">' + esc(s.text) + '</div>';
   var hint = '';
-  if (cook.i === 1 && (r.temp || r.time)) hint = '<p class="hint">' + (r.fn ? esc(r.fn) + ' · ' : '') + (r.temp ? esc(r.temp) + ' · ' : '') + (r.time ? 'ca. ' + fmtTime(r.time) : '') + '</p>';
+  if (cook.i === cook.first && (r.temp || r.time)) hint = '<p class="hint">' + (r.fn ? esc(r.fn) + ' · ' : '') + (r.temp ? esc(r.temp) + ' · ' : '') + (r.time ? 'ca. ' + fmtTime(r.time) : '') + '</p>';
   showOverlay(
     '<div class="ctop"><span>' + esc(r.title) + '</span><button class="btn" data-a="endCook">Beenden</button></div>' +
     '<div class="prog"><i style="width:' + Math.round((cook.i + 1) / cook.steps.length * 100) + '%"></i></div>' +
@@ -457,38 +466,43 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 
 /* ---------- Start ---------- */
 state = loadState();
-// Neue Startrezepte (aus Updates) automatisch ergänzen. Was du gelöscht hast, kommt nicht wieder.
 (function () {
-  var v1max = { h: 11, g: 6, b: 7, k: 7, d: 5, s: 3 }; // Rezepte der ersten Version
-  var seen = state.seenStart;
-  if (!seen) {
-    seen = START_RECIPES.filter(function (r) { return parseInt(r.id.slice(1), 10) <= (v1max[r.id[0]] || 0); }).map(function (r) { return r.id; });
-  }
-  var have = {}; state.recipes.forEach(function (r) { have[r.id] = 1; });
-  var hasNinja = state.devices.some(function (d) { return d.id === 'ninja'; });
-  // Neue Start-Kategorien (z. B. Weihnachten) ergänzen
   var ninja = state.devices.find(function (d) { return d.id === 'ninja'; });
-  var seenC = state.seenCats || START_CATS.slice(0, 6).map(function (c) { return c.id; });
-  if (ninja) {
-    START_CATS.forEach(function (c) {
-      if (seenC.indexOf(c.id) < 0 && !ninja.categories.some(function (x) { return x.id === c.id; })) ninja.categories.push(Object.assign({}, c));
+  // Umstellung auf die Ninja-Funktionen als Kategorien (einmalig pro Datenversion).
+  // Mitgelieferte Rezepte werden durch die angepassten ersetzt, Favoriten bleiben.
+  // Eigene Rezepte bleiben erhalten und bekommen eine passende Funktion.
+  if (ninja && (state.ninjaVersion || 1) < NINJA_DATA_VERSION) {
+    var favs = {};
+    state.recipes.forEach(function (r) { if (r.fav) favs[r.id] = 1; });
+    var mapCat = { heiss: 'heiss', grill: 'grill', backen: 'backen', kochen: 'saut', dampf: 'dampf', suess: 'backen', fr: 'backen', bs: 'heiss', wn: 'backen' };
+    var own = state.recipes.filter(function (r) { return !r.start; });
+    own.forEach(function (r) {
+      if (r.dev !== 'ninja') return;
+      if (!START_CATS.some(function (c) { return c.id === r.cat; })) r.cat = mapCat[r.cat] || 'heiss';
+      r.fn = START_CATS.find(function (c) { return c.id === r.cat; }).name;
     });
+    ninja.categories = START_CATS.map(function (c) { return Object.assign({}, c); });
+    state.recipes = own.concat(START_RECIPES.map(function (r) { return Object.assign({}, r, { fav: !!favs[r.id] }); }));
+    state.ninjaVersion = NINJA_DATA_VERSION;
+    state.seenStart = START_RECIPES.map(function (r) { return r.id; });
+    ui.cat = 'all';
   }
-  state.seenCats = START_CATS.map(function (c) { return c.id; });
-  if (hasNinja) {
-    START_RECIPES.forEach(function (r) {
-      if (seen.indexOf(r.id) < 0 && !have[r.id]) state.recipes.push(Object.assign({}, r));
-    });
-  }
+  // Neue Startrezepte aus späteren Updates ergänzen. Was du gelöscht hast, kommt nicht wieder.
+  var seen = state.seenStart || [];
+  var have = {}; state.recipes.forEach(function (r) { have[r.id] = 1; });
+  if (ninja) START_RECIPES.forEach(function (r) { if (seen.indexOf(r.id) < 0 && !have[r.id]) state.recipes.push(Object.assign({}, r)); });
   state.seenStart = START_RECIPES.map(function (r) { return r.id; });
+  // Mitgelieferte Rezepte bekommen immer ihr Foto.
+  state.recipes.forEach(function (r) { if (r.start && PHOTO_IDS.indexOf(r.id) >= 0) r.img = 'img/' + r.id + '.jpg'; });
   save();
 })();
-// Startrezepte bekommen ihr mitgeliefertes Foto, falls sie noch keins haben.
-state.recipes.forEach(function (r) {
-  if (r.start && !r.img && typeof PHOTO_IDS !== 'undefined' && PHOTO_IDS.indexOf(r.id) >= 0) r.img = 'img/' + r.id + '.jpg';
-});
 render();
 openDb().then(function (d) { db = d; return dbAll(); }).then(function (all) { photos = all; renderGrid(); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register('sw.js').catch(function () { });
+  // Wenn eine neue Version übernimmt, einmal neu laden, damit sie sofort sichtbar ist.
+  var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('sw.js').then(function (reg) { reg.update(); }).catch(function () { });
 }

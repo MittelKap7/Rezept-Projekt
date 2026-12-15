@@ -13,7 +13,7 @@ Reines HTML, CSS und JavaScript, kein Build-Schritt nötig.
 | `index.html` | Grundgerüst der Seite |
 | `style.css` | Aussehen: warme Farben, große Schrift, Rahmen mit kleinen harten Schatten |
 | `app.js` | Funktionen: Tabs, Suche, Rezepte, Kochmodus, Sicherung |
-| `data.js` | Die mitgelieferten Startrezepte (eigene Texte) |
+| `data.js` | Die mitgelieferten Rezepte (eigene Texte), angepasst an den Ninja Combi SFP700EU: Kategorien = die 12 Gerätefunktionen, jedes Rezept mit Einstellung (SmartSwitch, Zubehör, Ebene, Wasser) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | App-Funktion und Offline-Betrieb |
 
 ## Wichtig
