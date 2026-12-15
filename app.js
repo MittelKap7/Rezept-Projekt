@@ -367,7 +367,7 @@ function showLogin(mode) {
   showOverlay('<div class="login" id="login">' + logoHtml() + '<h1>Unsere Rezepte</h1>' +
     '<p>' + (up ? 'Erstelle dein eigenes Konto. Du brauchst keine E-Mail.' : 'Melde dich mit deinem Namen und Passwort an.') + '</p>' +
     '<form id="lf" class="form" data-mode="' + mode + '">' +
-    '<label>Dein Name<input name="who" required maxlength="40" autocomplete="username" autocapitalize="words" placeholder="z. B. Oma Inge"></label>' +
+    '<label>Dein Name<input name="who" required maxlength="40" autocomplete="username" autocapitalize="words" placeholder="Benutzername"></label>' +
     '<label>Passwort' + (up ? '<small>Mindestens 6 Zeichen. Bitte gut merken oder aufschreiben.</small>' : '') +
     '<input name="pw" id="pw" type="password" required minlength="6" autocomplete="' + (up ? 'new-password' : 'current-password') + '"></label>' +
     '<label class="check"><input type="checkbox" id="showPw"> Passwort anzeigen</label>' +
@@ -415,7 +415,7 @@ function showWho() {
     (users.length ? '<div class="userlist">' + users.map(function (u) {
       return '<button class="btn big" data-a="useUser" data-id="' + esc(u.id) + '">' + esc(u.name) + '</button>';
     }).join('') + '</div><p class="alt">Jemand anderes?</p>' : '') +
-    '<form id="nuf" class="form"><label>Dein Name<input name="who" required maxlength="40" autocapitalize="words" placeholder="z. B. Oma Inge"></label>' +
+    '<form id="nuf" class="form"><label>Dein Name<input name="who" required maxlength="40" autocapitalize="words" placeholder="Benutzername"></label>' +
     '<p class="err" id="lerr" hidden></p>' +
     '<button class="btn ' + (users.length ? '' : 'primary ') + 'big" type="submit">Neuen Benutzer erstellen</button></form>' +
     '<p class="small">Die Benutzer gelten nur auf diesem Gerät.</p></div>', 'full');
