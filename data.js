@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 7;
+const NINJA_DATA_VERSION = 8;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -567,6 +567,100 @@ START_RECIPES.push(
   S('sz16','cocktail','Glühwein-Slush',50,6,
     '1 l Glühwein (gut gekühlt)|400 ml klarer Apfelsaft',
     'Glühwein am Vortag in den Kühlschrank stellen. Er muss ganz kalt sein.|Mit dem Apfelsaft mischen (etwa 7 % Alkohol).|In den Behälter füllen und Programm FROZEN COCKTAIL starten.|Zapfen. Der Weihnachtsmarkt-Hit im Eisformat. Nur für Erwachsene.')
+);
+
+/* ========== Neu: weiche Brötchen, Fastfood, Nudeln, Fleisch (alle für den Ninja Combi) ========== */
+// N(Gruppe, …wie R): wie R, aber mit fester Gruppe für „Was kochst du?“
+function N(gen) { var r = R.apply(null, Array.prototype.slice.call(arguments, 1)); r.gen = gen; return r; }
+START_RECIPES.push(
+  /* ----- Brötchen, die lange weich bleiben ----- */
+  N('kuchen','n01','backen','Fluffige Milchbrötchen (bleiben 2 Tage weich)',150,'180 °C',8,
+    'Für den Kochstück-Vorteig: 25 g Mehl und 125 ml Milch|375 g Weizenmehl Type 550|120 ml lauwarme Milch|1 Ei|40 g Zucker|1 TL Salz|1 Päckchen Trockenhefe (7 g)|50 g weiche Butter|Zum Bestreichen: 1 Eigelb mit 1 EL Milch und 1 EL Butter',
+    'Vorteig: 25 g Mehl mit 125 ml Milch in einem kleinen Topf verrühren und unter Rühren erhitzen, bis ein dicker Pudding entsteht (etwa 2 Minuten). Abkühlen lassen. Das ist der Trick, damit die Brötchen lange weich bleiben.|Mehl, Hefe, Zucker und Salz mischen. Vorteig, Milch und Ei dazugeben und 5 Minuten kneten.|Butter dazugeben und noch 8 bis 10 Minuten kneten, bis der Teig glatt ist und sich dünn ziehen lässt.|Schüssel abdecken und mit TEIGGARE bei 35 °C etwa 60 Minuten gehen lassen, bis der Teig doppelt so groß ist.|Teig in 8 gleiche Stücke teilen, rund formen und mit Abstand auf das Backblech mit Backpapier setzen. Noch einmal 30 Minuten mit TEIGGARE gehen lassen.|Mit Eigelb-Milch bestreichen. BACKEN bei 180 °C 14 bis 16 Minuten, bis sie goldbraun sind.|Direkt nach dem Backen mit Butter bestreichen. Ganz abkühlen lassen, dann in einer Tüte oder Dose aufbewahren. So bleiben sie 2 bis 3 Tage weich.'),
+  N('kuchen','n02','backen','Brioche-Burgerbrötchen',150,'180 °C',8,
+    '500 g Weizenmehl Type 550|200 ml lauwarme Milch|2 Eier|40 g Zucker|1,5 TL Salz|1 Päckchen Trockenhefe (7 g)|60 g weiche Butter|1 Eigelb mit 1 EL Milch|2 EL Sesam',
+    'Mehl, Hefe, Zucker und Salz mischen. Milch und Eier dazugeben und 5 Minuten kneten.|Butter dazugeben und weitere 8 Minuten kneten, bis der Teig glatt und weich ist.|Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen.|Teig in 8 Stücke teilen, zu Kugeln formen und auf dem Backpapier zu Scheiben von etwa 9 cm flach drücken. Noch 40 Minuten mit TEIGGARE gehen lassen.|Mit Eigelb-Milch bestreichen und mit Sesam bestreuen.|BACKEN bei 180 °C 14 bis 16 Minuten. Passen nicht alle aufs Blech, in zwei Runden backen.|Abkühlen lassen und in einer Tüte aufbewahren, dann bleiben sie weich.'),
+  N('kuchen','n03','backen','Weiche Hot-Dog-Brötchen',130,'180 °C',8,
+    '400 g Weizenmehl Type 550|220 ml lauwarme Milch|1 Ei|30 g Zucker|1 TL Salz|1 Päckchen Trockenhefe (7 g)|40 g weiche Butter|1 EL Milch zum Bestreichen',
+    'Alle Zutaten außer der Butter 5 Minuten kneten, dann die Butter dazugeben und noch 8 Minuten kneten.|Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen.|Teig in 8 Stücke teilen und jedes zu einer Rolle von etwa 15 cm formen.|Die Rollen eng nebeneinander aufs Backpapier legen, nur 1 cm Abstand. So backen sie an den Seiten zusammen und bleiben dort schön weich.|Noch 30 Minuten mit TEIGGARE gehen lassen, dann mit Milch bestreichen.|BACKEN bei 180 °C 13 bis 15 Minuten. Nach dem Abkühlen auseinanderzupfen.'),
+  N('kuchen','n04','backen','Saftige Kartoffelbrötchen',120,'190 °C',10,
+    '250 g mehligkochende Kartoffeln (gekocht, gern vom Vortag)|450 g Weizenmehl Type 550|200 ml lauwarme Milch|1 TL Zucker|1,5 TL Salz|1 Päckchen Trockenhefe (7 g)|30 g weiche Butter|etwas Mehl zum Bestäuben',
+    'Kartoffeln pellen und ganz fein zerdrücken. Die Kartoffel hält die Brötchen tagelang saftig.|Mit Mehl, Milch, Zucker, Salz, Hefe und Butter 10 Minuten zu einem weichen Teig kneten.|Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen.|10 Brötchen formen, aufs Backpapier setzen und mit Mehl bestäuben. Noch 30 Minuten mit TEIGGARE gehen lassen.|BACKEN bei 190 °C 16 bis 18 Minuten.|Auf einem Gitter abkühlen lassen und in einer Tüte aufbewahren.'),
+  N('kuchen','n05','cb','Knusprige Übernacht-Brötchen',40,'210 °C',8,
+    '500 g Weizenmehl Type 550|350 ml kaltes Wasser|1/2 TL Trockenhefe (oder 5 g frische Hefe)|10 g Salz|etwas Mehl für die Arbeitsfläche',
+    'Am Abend: Alle Zutaten in einer Schüssel nur kurz verrühren, bis kein trockenes Mehl mehr zu sehen ist. Nicht kneten.|Abdecken und 12 Stunden in den Kühlschrank stellen. Die lange Zeit bringt den Geschmack wie beim Bäcker.|Am Morgen: Teig auf die bemehlte Fläche kippen, einmal von allen Seiten zur Mitte falten und mit einer Teigkarte in 8 Stücke teilen.|Mit der glatten Seite nach oben auf ein Backpapier legen, das auf das Gitter passt. COMBI BACKEN auf 210 °C starten. Während der Dampf aufgebaut wird, ruhen die Brötchen.|Brötchen mit dem Backpapier auf das Gitter setzen und 18 bis 20 Minuten backen, bis sie goldbraun sind und hohl klingen.|Tipp: Knusprige Brötchen sind am selben Tag am besten. Für die Arbeit lieber die weichen Milch- oder Kartoffelbrötchen nehmen, oder diese hier einfrieren und morgens frisch aufbacken.'),
+  N('kuchen','n06','backen','Laugenbrötchen',100,'200 °C',8,
+    '500 g Weizenmehl Type 550|280 ml lauwarmes Wasser|30 g weiche Butter|1 Päckchen Trockenhefe (7 g)|1,5 TL Salz|1 TL Zucker|Für das Natronbad: 1 l Wasser und 3 EL Natron|grobes Salz',
+    'Mehl, Wasser, Butter, Hefe, Salz und Zucker 10 Minuten zu einem festen, glatten Teig kneten.|Abgedeckt mit TEIGGARE bei 35 °C 45 Minuten gehen lassen.|8 straffe Brötchen formen und 15 Minuten ruhen lassen.|Wasser in einem normalen Topf auf dem Herd zum Kochen bringen, Natron vorsichtig einrühren (es schäumt). Hitze klein stellen.|Brötchen nacheinander 30 Sekunden ins Natronbad legen, mit einem Schaumlöffel herausheben und aufs Backpapier setzen.|Oben kreuzweise einschneiden und mit grobem Salz bestreuen.|BACKEN bei 200 °C 16 bis 18 Minuten, bis sie kräftig braun sind.'),
+  N('kuchen','n07','backen','Käsebrötchen',110,'190 °C',8,
+    '500 g Weizenmehl Type 550|300 ml lauwarmes Wasser|1 Päckchen Trockenhefe (7 g)|1,5 TL Salz|1 TL Zucker|2 EL Olivenöl|150 g geriebener Gouda',
+    'Mehl, Wasser, Hefe, Salz, Zucker und Öl 8 Minuten kneten. 100 g Käse kurz unterkneten.|Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen.|8 Brötchen formen und aufs Backpapier setzen. Noch 25 Minuten mit TEIGGARE gehen lassen.|Mit etwas Wasser bestreichen und den restlichen Käse darauf verteilen.|BACKEN bei 190 °C 16 bis 18 Minuten, bis der Käse goldbraun ist.'),
+  /* ----- Fastfood ----- */
+  N('gefl','n08','heiss','Buffalo Chicken Wings',35,'200 °C',3,
+    '1 kg Hähnchenflügel|1 TL Backpulver (macht die Haut extra knusprig)|1 TL Salz|1 TL Paprikapulver|1/2 TL Knoblauchpulver|Für die Sauce: 60 g Butter, 80 ml scharfe Chilisauce, 1 EL Honig|Sour Cream oder Kräuterdip',
+    'Flügel gut trocken tupfen. Mit Backpulver, Salz, Paprika und Knoblauch mischen. Öl braucht es nicht.|In einer Lage auf das Gitter legen und bei 200 °C 25 Minuten garen. Nach der Hälfte wenden.|In der Zeit Butter in einem kleinen Topf schmelzen, Chilisauce und Honig einrühren.|Wenn die Flügel goldbraun und knusprig sind, in einer Schüssel mit der Sauce mischen.|Sofort mit dem Dip servieren.'),
+  N('gefl','n09','cc','BBQ-Chicken-Wings',35,'210 °C',3,
+    '1 kg Hähnchenflügel|250 ml Wasser für die Pfanne|1 EL Öl|1 TL Salz|1 TL geräuchertes Paprikapulver|1/2 TL Pfeffer|100 ml BBQ-Sauce',
+    'Flügel trocken tupfen und mit Öl, Salz, Paprika und Pfeffer mischen.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und die Flügel in einer Lage darauf verteilen.|COMBI CRISP bei 210 °C 22 Minuten. Durch den Dampf bleiben sie innen saftig.|Mit BBQ-Sauce bestreichen und noch 5 Minuten weitergaren, bis die Sauce klebrig glänzt.'),
+  N('gefl','n10','heiss','Crispy-Chicken-Burger',50,'200 °C',4,
+    '2 große Hähnchenbrustfilets|150 ml Buttermilch|1 TL Paprikapulver|1 TL Salz|100 g Cornflakes (ungezuckert)|50 g Paniermehl|1 EL Öl|4 Burgerbrötchen|Salat, Tomate, Gurke|Mayonnaise oder Burgersauce',
+    'Filets waagerecht halbieren, so entstehen 4 dünne Schnitzel.|Buttermilch mit Paprika und Salz verrühren und das Fleisch darin 30 Minuten marinieren.|Cornflakes in einem Gefrierbeutel zerdrücken und mit dem Paniermehl mischen. Fleisch abtropfen lassen und darin wälzen, gut andrücken.|Auf das Gitter legen, mit dem Öl beträufeln. Bei 200 °C 14 bis 16 Minuten garen, nach der Hälfte wenden.|Brötchen aufschneiden, mit Sauce, Salat, Tomate, Gurke und dem Hähnchen belegen.'),
+  N('fleisch','n11','saut','Smash-Burger aus der Combi-Pfanne',25,'',4,
+    '500 g Rinderhack (mit etwa 20 % Fett)|Salz und Pfeffer|4 Scheiben Cheddar|4 Burgerbrötchen|Gewürzgurken in Scheiben|1 kleine Zwiebel, fein gewürfelt|Ketchup, Senf oder Burgersauce|Backpapier',
+    'Hack in 8 Kugeln von je etwa 60 g teilen. Nicht kneten.|Combi-Pfanne auf Stufe 5 (Hi) 3 Minuten heiß werden lassen. Die Tür bleibt offen.|2 bis 3 Kugeln hineinlegen, ein Stück Backpapier darauflegen und mit einem flachen Topfboden kräftig flach drücken. Salzen und pfeffern.|Nach 2 Minuten mit einem Silikonwender umdrehen, auf jedes zweite Patty eine Scheibe Käse legen und 1 Minute weiterbraten.|Je zwei Patties übereinander in ein Brötchen legen, mit Gurke, Zwiebel und Sauce belegen.'),
+  N('fleisch','n12','backen','Hot Dogs mit Röstzwiebeln',15,'190 °C',4,
+    '4 Hot-Dog-Brötchen (gekauft oder nach dem Rezept „Weiche Hot-Dog-Brötchen“)|4 Wiener Würstchen|4 Scheiben Cheddar (nach Wunsch)|Röstzwiebeln|Gewürzgurken in Scheiben|Ketchup und Senf',
+    'Würstchen auf das Backblech legen und BACKEN bei 190 °C 6 Minuten.|Brötchen oben einschneiden, jeweils ein Würstchen hineinlegen und nach Wunsch Käse darauf.|Noch 3 Minuten backen, bis die Brötchen warm sind und der Käse schmilzt.|Mit Ketchup, Senf, Röstzwiebeln und Gurken belegen.'),
+  N('fleisch','n13','heiss','Currywurst mit Pommes',40,'200 °C',2,
+    '600 g festkochende Kartoffeln (oder 400 g Tiefkühl-Pommes)|1 EL Öl|Salz|2 Bratwürste oder Brühwürste|Für die Sauce: 200 ml Ketchup, 2 TL Currypulver, 1 TL Paprikapulver, 1 EL Honig, 50 ml Wasser|Currypulver zum Bestreuen',
+    'Kartoffeln schälen, in 1 cm dicke Stifte schneiden, kalt waschen und sehr gut trocken tupfen. Mit Öl mischen.|Auf das Gitter geben und bei 200 °C 25 Minuten garen, alle 8 Minuten durchschütteln. Tiefkühl-Pommes brauchen etwa 18 Minuten.|Nach 15 Minuten die Würste mit auf das Gitter legen.|Inzwischen alle Zutaten für die Sauce in einem kleinen Topf aufkochen.|Würste in Scheiben schneiden, mit Sauce übergießen und mit Curry bestreuen. Pommes salzen und dazu servieren.'),
+  N('beilagen','n14','heiss','Chili-Cheese-Fries',30,'200 °C',3,
+    '500 g Tiefkühl-Pommes|200 g Chili con Carne (Rest vom Vortag oder aus der Dose)|100 g geriebener Cheddar|2 Frühlingszwiebeln|einige Jalapeño-Scheiben|Saure Sahne',
+    'Pommes auf dem Gitter bei 200 °C 18 bis 20 Minuten garen, zweimal durchschütteln.|Chili in einem Topf heiß machen.|Pommes in eine kleine ofenfeste Form geben, die auf das Gitter passt. Chili darauf verteilen und mit Käse bestreuen.|Noch 4 Minuten bei 200 °C, bis der Käse geschmolzen ist.|Mit Frühlingszwiebeln, Jalapeños und einem Klecks Saurer Sahne servieren.'),
+  N('fleisch','n15','heiss','Gyros mit Tzatziki',30,'200 °C',4,
+    '600 g Schweinenacken in dünnen Streifen|1 Zwiebel in Streifen|3 EL Öl|2 TL Gyrosgewürz (oder je 1 TL Oregano und Paprika, 1/2 TL Kreuzkümmel, 1 Knoblauchzehe)|1 TL Salz|Für das Tzatziki: 250 g griechischer Joghurt, 1/2 Salatgurke, 1 Knoblauchzehe, Salz',
+    'Fleisch und Zwiebel mit Öl, Gewürzen und Salz mischen und mindestens 1 Stunde im Kühlschrank ziehen lassen.|Für das Tzatziki die Gurke raspeln, gut ausdrücken und mit Joghurt, zerdrücktem Knoblauch und Salz verrühren.|Fleisch auf dem Gitter verteilen und bei 200 °C 15 bis 18 Minuten garen. Zweimal umrühren, bis es an den Rändern knusprig ist.|Mit Tzatziki, Pommes oder Fladenbrot servieren.'),
+  N('gefl','n16','heiss','Chicken-Wraps',25,'200 °C',4,
+    '500 g Hähnchenbrust|1 EL Öl|1 TL Paprikapulver|1/2 TL Kreuzkümmel|1/2 TL Knoblauchpulver|Salz|4 große Weizentortillas|Salat, Tomate, Gurke|100 g Mais|100 g geriebener Käse|Knoblauch- oder Joghurtsauce',
+    'Hähnchen in dünne Streifen schneiden und mit Öl und Gewürzen mischen.|Auf dem Gitter verteilen und bei 200 °C 12 Minuten garen, nach der Hälfte umrühren.|Tortillas in Alufolie gewickelt 2 Minuten ins noch warme Gerät legen.|Tortillas mit Sauce bestreichen, Salat, Gemüse, Mais, Käse und Hähnchen darauflegen.|Unten einschlagen, fest aufrollen und halbieren. Gut für die Arbeit: in Alufolie gewickelt mitnehmen.'),
+  N('gefl','n17','heiss','Popcorn Chicken',25,'200 °C',3,
+    '500 g Hähnchenbrust|100 ml Buttermilch|1 TL Salz|1 TL Paprikapulver|1/2 TL Knoblauchpulver|30 g Mehl|80 g Panko oder fein zerdrückte Cornflakes|Öl zum Einsprühen|Dip nach Wahl',
+    'Hähnchen in Würfel von etwa 2 cm schneiden und mit Buttermilch und Gewürzen mischen.|Würfel erst im Mehl, dann im Panko wälzen.|In einer Lage auf das Gitter legen und dünn mit Öl einsprühen.|Bei 200 °C 12 Minuten garen, nach 6 Minuten durchschütteln.|Mit Ketchup, Barbecue- oder Honig-Senf-Dip servieren.'),
+  N('pizza','n18','backen','Pizza Salami',15,'210 °C',2,
+    '1 Pizzateig (siehe „Pizzateig gehen lassen“ unter Teiggare)|4 EL passierte Tomaten|Salz und Oregano|125 g Mozzarella|80 g Salami in Scheiben|1/2 Paprika in Streifen (nach Wunsch)',
+    'Teig auf Backpapier in Größe des Backblechs ausrollen.|Mit Tomaten bestreichen, salzen und mit Oregano würzen.|Mozzarella zupfen und verteilen, Salami und Paprika darauflegen.|Mit dem Backpapier auf das Backblech ziehen und BACKEN bei 210 °C 12 bis 14 Minuten.'),
+  N('pizza','n19','backen','Calzone',25,'200 °C',2,
+    '1 Pizzateig (siehe „Pizzateig gehen lassen“ unter Teiggare)|4 EL passierte Tomaten|100 g gekochter Schinken|80 g Champignons in Scheiben|125 g Mozzarella|Oregano und Salz|1 EL Olivenöl',
+    'Teig halbieren und jede Hälfte rund ausrollen (etwa 22 cm).|Eine Hälfte jedes Kreises mit Tomaten bestreichen und mit Schinken, Pilzen und Mozzarella belegen. Würzen.|Die freie Hälfte darüberklappen und den Rand mit einer Gabel fest andrücken.|Oben zweimal einstechen und mit Olivenöl bestreichen. Auf dem Backpapier aufs Backblech legen.|BACKEN bei 200 °C 16 bis 18 Minuten, bis die Calzone goldbraun ist.'),
+  N('pizza','n20','backen','Pizza-Toast',12,'200 °C',2,
+    '4 Scheiben Toastbrot|4 EL passierte Tomaten|1 TL Oregano|4 Scheiben Salami oder Schinken|4 EL Mais|100 g geriebener Käse',
+    'Toast auf das Backblech mit Backpapier legen.|Mit Tomaten bestreichen und mit Oregano würzen.|Mit Salami oder Schinken und Mais belegen, Käse darüberstreuen.|BACKEN bei 200 °C 7 bis 8 Minuten, bis der Käse goldbraun ist.'),
+  /* ----- Nudeln ----- */
+  N('nudeln','n21','rp','Mac and Cheese',25,'',4,
+    '400 g Makkaroni oder Hörnchennudeln|1 l Wasser|1 TL Salz|150 ml Milch|200 g geriebener Cheddar|50 g geriebener Gouda|2 EL Frischkäse|1/2 TL Senf|Pfeffer',
+    'Nudeln, Wasser und Salz in die Combi-Pfanne geben und umrühren, bis alle Nudeln bedeckt sind.|Tür schließen, REIS/PASTA, Einstellung PASTA, starten.|Wenn sie fertig sind, Milch, Käse, Frischkäse und Senf unterrühren, bis eine cremige Sauce entsteht.|Mit Pfeffer abschmecken. Wer eine Kruste mag: noch etwas Käse darüberstreuen und 3 Minuten GRILLEN.'),
+  N('nudeln','n22','backen','Nudelauflauf mit Schinken und Käse',45,'190 °C',4,
+    '300 g Penne|200 g gekochter Schinken in Würfeln|150 g Erbsen (tiefgekühlt)|200 ml Sahne|200 ml Milch|2 Eier|150 g geriebener Gouda|Salz, Pfeffer, Muskat',
+    'Penne in einem Topf mit Salzwasser 2 Minuten kürzer kochen, als auf der Packung steht. Abgießen.|Mit Schinken und Erbsen mischen und in eine Auflaufform geben, die in das Gerät passt.|Sahne, Milch und Eier verquirlen, kräftig würzen und darübergießen. Mit Käse bestreuen.|Form auf das Backblech stellen und BACKEN bei 190 °C 22 bis 25 Minuten, bis der Käse goldbraun ist.'),
+  N('nudeln','n23','rp','Spaghetti Carbonara',25,'',4,
+    '400 g Spaghetti (halbiert)|1,1 l Wasser|1 TL Salz|150 g Speckwürfel|3 Eigelb und 1 ganzes Ei|60 g geriebener Parmesan|reichlich Pfeffer',
+    'Speck mit ANBRATEN/SAUTIEREN auf Stufe 5 bei offener Tür 4 Minuten knusprig braten. Herausnehmen.|Spaghetti, Wasser und Salz in die Combi-Pfanne geben, die Nudeln sollen bedeckt sein. Tür schließen, REIS/PASTA, Einstellung PASTA, starten.|Eigelb, Ei, Parmesan und Pfeffer verquirlen.|Wenn die Nudeln fertig sind, Gerät ausschalten und 1 Minute warten. Dann die Eiermasse und den Speck schnell unterrühren, bis die Sauce cremig ist.|Sofort mit Parmesan und Pfeffer servieren.'),
+  N('nudeln','n24','rp','Hähnchen-Sahne-Nudeln',30,'',4,
+    '400 g Penne|500 g Hähnchenbrust|1 EL Öl|2 Knoblauchzehen|900 ml Hühnerbrühe|200 ml Sahne|60 g geriebener Parmesan|Salz und Pfeffer|Petersilie',
+    'Hähnchen würfeln. Mit ANBRATEN/SAUTIEREN auf Stufe 5 bei offener Tür im Öl 5 Minuten anbraten, Knoblauch 1 Minute mitbraten.|Penne, Brühe und Sahne dazugeben und umrühren, bis alle Nudeln bedeckt sind.|Tür schließen, REIS/PASTA, Einstellung PASTA, starten.|Parmesan unterrühren, mit Salz und Pfeffer abschmecken und mit Petersilie bestreuen.'),
+  /* ----- Fleisch ----- */
+  N('gefl','n25','cc','Saftige Hähnchenbrust',25,'200 °C',4,
+    '4 Hähnchenbrustfilets|250 ml Wasser für die Pfanne|1 EL Öl|1 TL Paprikapulver|1/2 TL Knoblauchpulver|1/2 TL Oregano|1 TL Salz|Pfeffer',
+    'Filets trocken tupfen und mit Öl und Gewürzen einreiben.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und das Fleisch darauflegen.|COMBI CRISP bei 200 °C 18 bis 20 Minuten, bis innen 72 °C erreicht sind.|5 Minuten ruhen lassen. Schmeckt warm, kalt auf Brötchen oder im Salat, gut zum Mitnehmen auf die Arbeit.'),
+  N('fleisch','n26','cc','Schweinefilet im Speckmantel',35,'200 °C',4,
+    '1 Schweinefilet (ca. 500 g)|8 Scheiben Bacon|250 ml Wasser für die Pfanne|1 TL Senf|Salz und Pfeffer|ein paar Zweige Thymian',
+    'Filet trocken tupfen, die silbrige Haut abschneiden. Salzen, pfeffern und mit Senf bestreichen.|Thymian darauflegen und das Filet mit dem Bacon umwickeln.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und das Filet darauflegen.|COMBI CRISP bei 200 °C 22 bis 25 Minuten, bis innen 63 °C erreicht sind.|5 Minuten ruhen lassen, dann in Scheiben schneiden.'),
+  N('fleisch','n27','heiss','Cordon bleu',35,'190 °C',4,
+    '4 Schweineschnitzel (je ca. 150 g, dünn geklopft)|4 Scheiben Kochschinken|4 Scheiben Emmentaler|2 Eier|50 g Mehl|100 g Paniermehl|Salz und Pfeffer|2 EL Öl|Zahnstocher',
+    'Schnitzel salzen und pfeffern. Auf eine Hälfte jeweils Schinken und Käse legen, zuklappen und mit Zahnstochern verschließen.|Erst in Mehl, dann im verquirlten Ei und zuletzt im Paniermehl wenden.|Auf das Gitter legen und beide Seiten mit Öl beträufeln.|Bei 190 °C 18 bis 20 Minuten garen, nach der Hälfte wenden.|Zahnstocher entfernen und mit Zitrone und Pommes servieren.'),
+  N('fleisch','n28','cc','Roastbeef rosa',55,'200 °C',6,
+    '1 kg Roastbeef am Stück|250 ml Wasser für die Pfanne|1 EL Öl|2 TL grobes Salz|Pfeffer aus der Mühle|Fleischthermometer',
+    'Fleisch 1 Stunde vorher aus dem Kühlschrank nehmen. Den Fettdeckel rautenförmig einschneiden, nicht ins Fleisch.|Mit Öl, Salz und Pfeffer einreiben.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und das Fleisch mit der Fettseite nach oben darauflegen.|COMBI CRISP bei 200 °C 30 bis 35 Minuten, bis innen 54 bis 56 °C erreicht sind (rosa).|In Alufolie 15 Minuten ruhen lassen und dünn aufschneiden. Kalt ist es perfekt für Brötchen am nächsten Tag.')
 );
 
 /* Programm-Knöpfe beim Ninja Combi ohne das Wort „Combi“ (man ist ja schon beim Ninja Combi).
