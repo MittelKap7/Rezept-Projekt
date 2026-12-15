@@ -461,6 +461,15 @@ state = loadState();
   }
   var have = {}; state.recipes.forEach(function (r) { have[r.id] = 1; });
   var hasNinja = state.devices.some(function (d) { return d.id === 'ninja'; });
+  // Neue Start-Kategorien (z. B. Weihnachten) ergänzen
+  var ninja = state.devices.find(function (d) { return d.id === 'ninja'; });
+  var seenC = state.seenCats || START_CATS.slice(0, 6).map(function (c) { return c.id; });
+  if (ninja) {
+    START_CATS.forEach(function (c) {
+      if (seenC.indexOf(c.id) < 0 && !ninja.categories.some(function (x) { return x.id === c.id; })) ninja.categories.push(Object.assign({}, c));
+    });
+  }
+  state.seenCats = START_CATS.map(function (c) { return c.id; });
   if (hasNinja) {
     START_RECIPES.forEach(function (r) {
       if (seen.indexOf(r.id) < 0 && !have[r.id]) state.recipes.push(Object.assign({}, r));
