@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF5EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rezepte">
+  <title>Rezepte-App installieren</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-bottom: 40px; }
+    .inst { max-width: 560px; margin: 0 auto; padding: 28px 20px; text-align: center; }
+    .inst .logo { width: 116px; height: 116px; border-radius: 26px; border: var(--bw) solid var(--ink); box-shadow: var(--sh); display: block; margin: 8px auto 18px; }
+    .inst h1 { font-size: 2.1rem; margin: 0 0 8px; line-height: 1.15; }
+    .inst .lead { font-size: 1.2rem; margin: 0 0 26px; color: var(--muted); }
+    .inst .btn.big { font-size: 1.5rem; min-height: 84px; }
+    .inst .small { font-size: 1.05rem; color: var(--muted); margin-top: 18px; }
+    .box { text-align: left; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh); padding: 6px 18px 10px; margin-top: 8px; }
+    .box ol { list-style: none; counter-reset: n; margin: 0; padding: 0; }
+    .box li { counter-increment: n; position: relative; padding: 14px 0 14px 60px; font-size: 1.2rem; border-bottom: 1px solid #DCCBB5; min-height: 70px; }
+    .box li:last-child { border-bottom: 0; }
+    .box li::before { content: counter(n); position: absolute; left: 0; top: 12px; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); border: var(--bw) solid var(--ink); display: grid; place-items: center; font-weight: 800; font-family: var(--serif); }
+    .box .ico { display: inline-grid; place-items: center; width: 40px; height: 40px; border: var(--bw) solid var(--ink); border-radius: 10px; background: #fff; vertical-align: middle; margin: 0 4px; }
+    .box .ico svg { width: 24px; height: 24px; fill: none; stroke: #0A84FF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .done { font-size: 1.3rem; }
+    .done .big-check { font-size: 4rem; line-height: 1; color: #2E7D32; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <main class="inst">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1>Unsere Rezepte</h1>
+    <p class="lead">Die Familien-Rezepte als App auf dem Handy.</p>
+
+    <!-- Android / PC: ein Knopf -->
+    <section id="vAuto" hidden>
+      <button class="btn primary big" id="instBtn">App installieren</button>
+      <p class="small">Danach findest du „Rezepte“ als Symbol auf dem Startbildschirm.</p>
+    </section>
+
+    <!-- Android, wenn der Knopf nicht geht (z. B. in WhatsApp geöffnet) -->
+    <section id="vAndroid" hidden>
+      <div class="box">
+        <ol>
+          <li>Oben rechts auf die <b>drei Punkte ⋮</b> tippen.</li>
+          <li><b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen.</li>
+          <li>Noch einmal <b>„Installieren“</b> tippen. Fertig!</li>
+        </ol>
+      </div>
+      <p class="small" style="margin-top:26px">Kein „App installieren“ im Menü? Dann zuerst hier tippen:</p>
+      <a class="btn big" id="chromeLink" href="#">In Chrome öffnen</a>
+    </section>
+
+    <!-- iPhone / iPad (Safari) -->
+    <section id="vIos" hidden>
+      <div class="box">
+        <ol>
+          <li>Auf das <b>Teilen-Zeichen</b> tippen (unten in der Leiste).<br>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span>
+            <small style="color:var(--muted);display:block">Nicht zu sehen? Erst unten rechts auf die <b>drei Punkte ⋯</b> tippen, dann auf „Teilen“.</small></li>
+          <li>Etwas nach unten wischen und <b>„Zum Home-Bildschirm“</b> tippen.
+            <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span></li>
+          <li>Oben rechts auf <b>„Hinzufügen“</b> tippen. Fertig!</li>
+        </ol>
+      </div>
+      <p class="small">Danach ist „Rezepte“ als Symbol auf dem Home-Bildschirm.</p>
+    </section>
+
+    <!-- iPhone, aber nicht in Safari (z. B. in WhatsApp) -->
+    <section id="vIosOther" hidden>
+      <div class="box">
+        <ol>
+          <li>Diesen Link in <b>Safari</b> öffnen: Oben oder unten auf <b>„In Safari öffnen“</b> bzw. das Kompass-Zeichen tippen.</li>
+          <li>Dann erscheint hier die Anleitung mit 3 einfachen Schritten.</li>
+        </ol>
+      </div>
+      <button class="btn big" id="copyBtn" style="margin-top:22px">Link kopieren</button>
+    </section>
+
+    <!-- Schon installiert -->
+    <section id="vDone" class="done" hidden>
+      <div class="big-check">✓</div>
+      <p><strong>Fertig!</strong> Die App ist installiert.</p>
+      <p class="small">Du findest „Rezepte“ als Symbol auf dem Startbildschirm.</p>
+      <a class="btn primary big" href="./" style="margin-top:10px">Rezepte öffnen</a>
+    </section>
+
+    <p class="small" style="margin-top:34px"><a href="./" style="color:var(--muted)">Ohne Installieren weiter zu den Rezepten</a></p>
+  </main>
+
+  <script>
+  'use strict';
+  (function () {
+    var ua = navigator.userAgent;
+    var force = new URLSearchParams(location.search).get('geraet'); // zum Testen: ?geraet=iphone
+    var isIos = force === 'iphone' || /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var iosSafari = force === 'iphone' || isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua) && !/FBAN|FBAV|Instagram|Line\//.test(ua);
+    var iosOtherBrowser = isIos && /CriOS|EdgiOS/.test(ua); // Chrome/Edge auf dem iPhone können es auch über „Teilen“
+    var evt = null;
+
+    function show(id) {
+      ['vAuto', 'vAndroid', 'vIos', 'vIosOther', 'vDone'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
+    }
+
+    if (standalone) { show('vDone'); return; }
+
+    if (isIos) { show(iosSafari || iosOtherBrowser ? 'vIos' : 'vIosOther'); }
+    else if (isAndroid) {
+      var here = location.href.replace(/^https?:\/\//, '');
+      document.getElementById('chromeLink').href = 'intent://' + here + '#Intent;scheme=https;package=com.android.chrome;end';
+      var inApp = /; wv\)|FBAN|FBAV|Instagram/.test(ua);
+      if (inApp) show('vAndroid');
+      else {
+        // Im normalen Browser kurz warten, bis das Handy „Installieren“ anbietet.
+        var b = document.getElementById('instBtn');
+        b.disabled = true; b.textContent = 'Einen Moment …';
+        show('vAuto');
+        setTimeout(function () { if (!evt && document.getElementById('vDone').hidden) show('vAndroid'); }, 6000);
+      }
+      // Schon installiert? (Chrome auf Android kann das prüfen)
+      if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (apps) { if (apps && apps.length) show('vDone'); }).catch(function () { });
+    } else {
+      show('vAndroid');
+      document.getElementById('chromeLink').hidden = true;
+      document.querySelector('#vAndroid .box').hidden = true;
+      document.querySelector('#vAndroid .small').textContent = 'Am PC: Diese Seite in Chrome oder Edge öffnen. Dort erscheint der Knopf „App installieren“ (oder oben in der Adresszeile das Installieren-Zeichen).';
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); evt = e;
+      var b = document.getElementById('instBtn'); b.disabled = false; b.textContent = 'App installieren';
+      show('vAuto');
+    });
+    window.addEventListener('appinstalled', function () { show('vDone'); });
+
+    document.getElementById('instBtn').addEventListener('click', function () {
+      if (!evt) return;
+      evt.prompt();
+      evt.userChoice.then(function (c) { if (c.outcome === 'accepted') show('vDone'); });
+      evt = null;
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () {
+        b.textContent = 'Kopiert! Jetzt in Safari einfügen';
+      }).catch(function () { b.textContent = location.href; });
+    });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  })();
+  </script>
+</body>
+</html>

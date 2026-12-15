@@ -227,3 +227,10 @@ svg.i { width: 1.2em; height: 1.2em; vertical-align: -.22em; fill: none; stroke:
   .hero { margin: 24px 18px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Hinweis „Als App installieren“ (nur am Handy im Browser) */
+.inst-banner { display: flex; align-items: center; gap: 8px; background: var(--accent); border-bottom: var(--bw) solid var(--ink); padding: 8px 10px 8px 18px; padding-top: max(8px, env(safe-area-inset-top)); }
+.inst-banner a { flex: 1; color: var(--ink); font-weight: 800; font-size: 1.05rem; text-decoration: none; padding: 8px 0; }
+.inst-banner button { border: 0; background: transparent; font-size: 1.3rem; width: 48px; height: 48px; color: var(--ink); }
+
+a.btn { text-decoration: none; }

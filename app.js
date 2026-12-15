@@ -334,8 +334,10 @@ function openSettings() {
     '<h3>Startrezepte</h3>' +
     '<button class="btn" data-a="restoreStart">Fehlende Startrezepte wieder hinzufügen</button>' +
     '<h3>Als App installieren</h3>' +
-    '<p>Am Handy im Browser-Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.</p>' +
-    (installEvt ? '<button class="btn" data-a="install">Jetzt installieren</button>' : '') +
+    '<p>Ein Knopf, fertig. Diesen Link kannst du auch per WhatsApp an Familie schicken:</p>' +
+    '<p><strong style="word-break:break-all">' + esc(installUrl()) + '</strong></p>' +
+    (installEvt ? '<button class="btn primary" data-a="install">App jetzt installieren</button>' : '<a class="btn primary" href="installieren.html">App installieren</a>') +
+    (navigator.share ? '<button class="btn" data-a="shareInstall">Link an Familie schicken</button>' : '') +
     '<div class="note">Alle Zeiten und Temperaturen in den Rezepten sind Richtwerte.</div></div></div>');
 }
 function doExport() {
@@ -432,7 +434,11 @@ var actions = {
     state.recipes = state.recipes.concat(add); save(); render();
     toast(add.length ? add.length + ' Rezepte hinzugefügt ✓' : 'Es fehlt nichts.');
   },
-  install: function () { if (installEvt) { installEvt.prompt(); installEvt = null; } }
+  install: function () { if (installEvt) { installEvt.prompt(); installEvt = null; } },
+  shareInstall: function () {
+    navigator.share({ title: 'Unsere Rezepte', text: 'Unsere Familien-Rezepte als App. Link öffnen und auf „App installieren“ tippen:', url: installUrl() }).catch(function () { });
+  },
+  hideBanner: function () { try { localStorage.setItem('rezepte_banner_aus', '1'); } catch (e) { } $('#instBanner').hidden = true; }
 };
 
 document.addEventListener('click', function (e) {
@@ -463,6 +469,14 @@ document.addEventListener('change', function (e) {
 });
 $('#q').addEventListener('input', function (e) { ui.q = e.target.value; renderGrid(); });
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+function installUrl() { return location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '') .replace(/\/?$/, '/') + 'installieren.html'; }
+// Hinweis „Als App installieren“: nur am Handy im Browser, nicht in der installierten App.
+(function () {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var mobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+  var off = false; try { off = localStorage.getItem('rezepte_banner_aus') === '1'; } catch (e) { }
+  if (!standalone && mobile && !off) $('#instBanner').hidden = false;
+})();
 
 /* ---------- Start ---------- */
 state = loadState();
