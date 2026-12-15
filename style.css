@@ -294,3 +294,9 @@ a.btn { text-decoration: none; }
 .facts { display: flex; flex-wrap: wrap; }
 .fact { flex: 1 1 130px; }
 .userlist { display: grid; gap: 12px; margin-top: 6px; }
+
+/* ---------- Zwei Filter-Reihen ---------- */
+.chips { display: grid; gap: 10px; }
+.crow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; }
+.clabel { flex: 0 0 100%; color: var(--muted); font-weight: 700; font-size: .95rem; margin-bottom: -4px; }
+@media (max-width: 600px) { .crow { gap: 8px 6px; } }

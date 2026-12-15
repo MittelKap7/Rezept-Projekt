@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 3;
+const NINJA_DATA_VERSION = 4;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -576,7 +576,7 @@ const DEVICE_TYPES = [
   { id: 'slush', name: 'Slush-Eis',    sort: 2 }
 ];
 const DEVICES = [
-  { id: 'ninja',  type: 'kombi', name: 'Ninja Combi 12-in-1', sort: 1, cats: START_CATS,  setup: NINJA_SETUP },
+  { id: 'ninja',  type: 'kombi', name: 'Ninja Combi', sort: 1, cats: START_CATS,  setup: NINJA_SETUP },
   { id: 'slushi', type: 'slush', name: 'Ninja SLUSHi',        sort: 1, cats: SLUSHI_CATS, setup: SLUSHI_SETUP }
 ];
 // Tab „Allgemein“: alle Rezepte, sortiert nach Art des Essens.
@@ -585,12 +585,12 @@ const GEN_CATS = [
   { id: 'gefl',      name: 'Geflügel',             color: '#C8553D' },
   { id: 'fisch',     name: 'Fisch',                color: '#3F7CAC' },
   { id: 'gemuese',   name: 'Gemüse & Vegetarisch', color: '#6B8F4E' },
-  { id: 'nudeln',    name: 'Nudeln & Reis',        color: '#C98A2B' },
+  { id: 'nudeln',    name: 'Reis & Pasta',         color: '#C98A2B' },
   { id: 'suppen',    name: 'Suppen & Eintöpfe',    color: '#A0522D' },
   { id: 'beilagen',  name: 'Beilagen & Snacks',    color: '#8A6B3F' },
-  { id: 'pizza',     name: 'Pizza & Brot',         color: '#B8860B' },
+  { id: 'pizza',     name: 'Pizza & Flammkuchen',  color: '#B8860B' },
   { id: 'fruehst',   name: 'Frühstück',            color: '#E9A23B' },
-  { id: 'kuchen',    name: 'Kuchen & Gebäck',      color: '#D9A441' },
+  { id: 'kuchen',    name: 'Kuchen, Brot & Gebäck', color: '#D9A441' },
   { id: 'dessert',   name: 'Desserts & Süßes',     color: '#C27BA0' },
   { id: 'getraenke', name: 'Getränke',             color: '#4F8A99' }
 ];
@@ -603,9 +603,9 @@ const GEN_CATS = [
     nudeln: 'b04 k01 k02 k10 k18 k07',
     suppen: 'k04 k05 k08 k11 k15 k19 k20 k16',
     beilagen: 'h02 h04 h15 h17 h18 h19 h23 h24 bs03 bs04 bs06 bs07 bs10 bs01 bs08 b03 bs05 d02 d10 bs02 bs09 wn06 aw02',
-    pizza: 'b05 b06 b11 b14 tg01 b12 aw01',
+    pizza: 'b05 b06 b11 b14 tg01 aw01',
     fruehst: 'fr01 fr05 fr07 fr02 fr03 fr04 d05 fr08 fr06',
-    kuchen: 'b01 b02 b07 b08 b09 b10 s02 s04 s08 wn01 wn02 wn03 tg02 tg03',
+    kuchen: 'b01 b02 b07 b08 b09 b10 s02 s04 s08 wn01 wn02 wn03 tg02 tg03 b12',
     dessert: 's03 s07 s01 s05 s06 s09 k12'
   };
   var map = {};

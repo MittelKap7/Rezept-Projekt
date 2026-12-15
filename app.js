@@ -14,7 +14,7 @@ var PALETTE = ['#E8833A', '#B5472E', '#D9A441', '#6B8F4E', '#4F8A99', '#B8577A',
 var LOCAL_KEY = 'rezepte_lokal_v2', OLD_KEY = 'rezepte_state_v1', CACHE_KEY = 'rezepte_cache_v2', UI_KEY = 'rezepte_ansicht';
 
 var S = null; // alle Daten: types, devices, cats, recipes, favs, me, people
-var ui = { tab: 'gen', dev: {}, cat: 'all', q: '', view: null, viewAs: null, pick: [] };
+var ui = { tab: 'gen', dev: {}, gens: [], progs: [], fav: false, q: '', view: null, viewAs: null, pick: [] };
 var photos = {}, idb = null, photosReady = null, cook = null, wake = null, formPhoto = null, installEvt = null, loadedAt = 0;
 try { var savedUi = JSON.parse(localStorage.getItem(UI_KEY)); if (savedUi) { ui.tab = savedUi.tab || 'gen'; ui.dev = savedUi.dev || {}; } } catch (e) { }
 function saveUi() { try { localStorage.setItem(UI_KEY, JSON.stringify({ tab: ui.tab, dev: ui.dev })); } catch (e) { } }
@@ -70,7 +70,7 @@ function devicesOfType(tid) { return myDevices().filter(function (d) { return d.
 function curDev() {
   var t = curType(); if (!t) return null;
   var list = devicesOfType(t.id);
-  return list.find(function (d) { return d.id === ui.dev[t.id]; }) || list[0] || null;
+  return list.find(function (d) { return d.id === ui.dev[t.id]; }) || null; // nichts gewählt = „Allgemein“
 }
 function devById(id) { return S.devices.find(function (d) { return d.id === id; }) || null; }
 function catsOf(devId) { return S.cats.filter(function (c) { return c.device === devId; }).sort(sortBy); }
@@ -198,6 +198,12 @@ function linkUser(s, id) {
 function addMissingStart(s, all) {
   if (!all && (s.startVersion || 0) >= NINJA_DATA_VERSION) return 0;
   var D = defaultData(), n = 0;
+  if ((s.startVersion || 0) < 4) { // neue Namen: „Ninja Combi“, Gruppen wie „Kuchen, Brot & Gebäck“
+    D.devices.forEach(function (d) { var x = s.devices.find(function (y) { return y.id === d.id; }); if (x) x.name = d.name; });
+    D.cats.forEach(function (c) { if (c.device !== 'gen') return; var x = s.cats.find(function (y) { return y.device === 'gen' && y.id === c.id; }); if (x) x.name = c.name; });
+    var gm = {}; D.recipes.forEach(function (r) { gm[r.id] = r.gen; });
+    s.recipes.forEach(function (r) { if (r.start && gm[r.id]) r.gen = gm[r.id]; });
+  }
   var add = function (list, key) {
     D[key].forEach(function (x) {
       if (!list.some(function (y) { return y.id === x.id && (key !== 'cats' || y.device === x.device); })) { list.push(x); if (key === 'recipes') n++; }
@@ -432,7 +438,7 @@ function newLocalUser(form) {
 }
 function switchTo(id) {
   linkUser(S, id); saveLocal();
-  ui.tab = 'gen'; ui.cat = 'all'; ui.q = ''; $('#q').value = ''; saveUi();
+  ui.tab = 'gen'; clearFilter(); ui.q = ''; $('#q').value = ''; saveUi();
   closeOverlay(); render(); window.scrollTo(0, 0);
   if (!S.me.setup_done) openPicker(true); else toast('Hallo ' + S.me.name + '!');
 }
@@ -474,31 +480,59 @@ function renderTabs() {
   var t = curType(), m = $('#models');
   if (!t) { m.hidden = true; m.innerHTML = ''; return; }
   var cd = curDev();
-  m.innerHTML = '<span class="mlabel">Gerät:</span>' + devicesOfType(t.id).map(function (d) {
-    return '<button class="model' + (cd && d.id === cd.id ? ' on' : '') + '" data-a="model" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
-  }).join('');
+  // Unter jeder Geräte-Art: „Allgemein“ (alle Rezepte dieser Art) und die einzelnen Geräte.
+  m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Allgemein</button>' +
+    devicesOfType(t.id).map(function (d) {
+      return '<button class="model' + (cd && d.id === cd.id ? ' on' : '') + '" data-a="model" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
+    }).join('');
   m.hidden = false;
 }
+// Welche Rezepte gehören zur jetzigen Ansicht (vor den Filtern)?
 function scope() {
-  var d = curDev();
-  return d ? S.recipes.filter(function (r) { return r.device === d.id; }) : S.recipes;
+  var d = curDev(), t = curType();
+  if (d) return S.recipes.filter(function (r) { return r.device === d.id; });
+  if (t) return S.recipes.filter(function (r) { var x = devById(r.device); return x && x.type === t.id; });
+  return S.recipes;
+}
+function clearFilter() { ui.gens = []; ui.progs = []; ui.fav = false; }
+function isIn(list, v) { return list.indexOf(v) >= 0; }
+// Filter: innerhalb einer Reihe „oder“ (Fleisch oder Nudeln), zwischen den Reihen „und“.
+function passes(r, skip) {
+  if (skip !== 'fav' && ui.fav && !favs()[r.id]) return false;
+  if (skip !== 'gen' && ui.gens.length && !isIn(ui.gens, r.gen)) return false;
+  if (skip !== 'prog' && ui.progs.length && !isIn(ui.progs, r.cat)) return false;
+  return true;
 }
 function renderChips() {
-  var d = curDev(), list = scope(), F = favs(), key = d ? 'cat' : 'gen';
-  var cats = catsOf(d ? d.id : 'gen');
-  if (ui.cat !== 'all' && ui.cat !== 'fav' && !cats.some(function (c) { return c.id === ui.cat; })) ui.cat = 'all';
-  var chip = function (id, name, n) {
-    return '<button class="chip' + (ui.cat === id ? ' on' : '') + '" data-a="cat" data-id="' + esc(id) + '">' + esc(name) + ' <span class="count">' + n + '</span></button>';
+  var d = curDev(), list = scope(), F = favs();
+  var gens = catsOf('gen'), progs = d ? catsOf(d.id) : [];
+  ui.gens = ui.gens.filter(function (id) { return gens.some(function (c) { return c.id === id; }); });
+  ui.progs = ui.progs.filter(function (id) { return progs.some(function (c) { return c.id === id; }); });
+  var chip = function (a, id, name, n, on) {
+    return '<button class="chip' + (on ? ' on' : '') + '" data-a="' + a + '" data-id="' + esc(id) + '" aria-pressed="' + !!on + '">' + esc(name) + ' <span class="count">' + n + '</span></button>';
   };
-  $('#chips').innerHTML = chip('all', 'Alle', list.length) +
-    chip('fav', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length) +
-    cats.map(function (c) { return chip(c.id, c.name, list.filter(function (r) { return r[key] === c.id; }).length); }).join('');
+  var forGen = list.filter(function (r) { return passes(r, 'gen'); });
+  var h = '<div class="crow"><span class="clabel">Was kochst du?</span>' +
+    chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) +
+    chip('favf', '', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length, ui.fav) +
+    gens.map(function (c) {
+      var n = forGen.filter(function (r) { return r.gen === c.id; }).length;
+      // Nur Gruppen zeigen, für die es hier Rezepte gibt (beim Slush-Eis z. B. nur Getränke).
+      if (!n && !isIn(ui.gens, c.id) && !list.some(function (r) { return r.gen === c.id; })) return '';
+      return chip('gen', c.id, c.name, n, isIn(ui.gens, c.id));
+    }).join('') + '</div>';
+  if (progs.length) {
+    var forProg = list.filter(function (r) { return passes(r, 'prog'); });
+    h += '<div class="crow"><span class="clabel">Programm</span>' + progs.map(function (c) {
+      return chip('prog', c.id, c.name, forProg.filter(function (r) { return r.cat === c.id; }).length, isIn(ui.progs, c.id));
+    }).join('') + '</div>';
+  }
+  $('#chips').innerHTML = h;
 }
 function filtered() {
-  var q = ui.q.trim().toLowerCase(), F = favs(), key = curDev() ? 'cat' : 'gen';
+  var q = ui.q.trim().toLowerCase();
   return scope().filter(function (r) {
-    if (ui.cat === 'fav' && !F[r.id]) return false;
-    if (ui.cat !== 'all' && ui.cat !== 'fav' && r[key] !== ui.cat) return false;
+    if (!passes(r)) return false;
     if (q) {
       var dv = devById(r.device);
       var hay = [r.title, r.fn, dv ? dv.name : ''].concat(r.ing || []).join(' ').toLowerCase();
@@ -508,19 +542,20 @@ function filtered() {
   });
 }
 function renderGrid() {
-  var list = filtered(), F = favs(), inGen = !curDev();
+  var list = filtered(), F = favs(), d = curDev(), t = curType();
   if (!list.length) {
     $('#grid').innerHTML = '<div class="empty">' + (ui.q ? 'Nichts gefunden. Versuch es mit einem anderen Wort.' :
-      ui.cat === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz.' :
-        'Hier ist noch nichts. Tippe unten auf „Neues Rezept“.') + '</div>';
+      ui.fav ? 'Hier noch keine Favoriten. Tippe bei einem Rezept auf das Herz.' :
+        ui.gens.length || ui.progs.length ? 'Dazu gibt es hier noch nichts. Tippe oben auf „Alle“.' :
+          'Hier ist noch nichts. Tippe unten auf „Neues Rezept“.') + '</div>';
     return;
   }
   $('#grid').innerHTML = list.map(function (r) {
     var meta = [], dv = devById(r.device);
     if (r.time) meta.push(fmtTime(r.time));
     if (r.temp) meta.push(esc(r.temp));
-    if (inGen && dv) meta.push(esc(dv.name));
-    else if (r.fn) meta.push(esc(r.fn));
+    if (d || t) { if (r.fn) meta.push(esc(r.fn)); } // im Gerät: das Programm
+    else if (dv) meta.push(esc(dv.name));          // in „Allgemein“: das Gerät
     var on = !!F[r.id];
     return '<article class="card" data-a="open" data-id="' + esc(r.id) + '" tabindex="0" role="button">' +
       '<div class="pic">' + visual(r) + '</div>' +
@@ -592,10 +627,10 @@ function catOptions(devId, sel) {
   return catsOf(devId).map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
 }
 function openForm(id) {
-  var r = id ? byId(id) : null, cd = curDev();
+  var r = id ? byId(id) : null, t = curType(), cd = curDev() || (t ? devicesOfType(t.id)[0] : null);
   var devId = r ? r.device : cd ? cd.id : '';
-  var catSel = r ? r.cat : (cd && ui.cat !== 'all' && ui.cat !== 'fav' ? ui.cat : '');
-  var genSel = r ? r.gen : (!cd && ui.cat !== 'all' && ui.cat !== 'fav' ? ui.cat : '');
+  var catSel = r ? r.cat : (curDev() && ui.progs.length === 1 ? ui.progs[0] : '');
+  var genSel = r ? r.gen : (ui.gens.length === 1 ? ui.gens[0] : '');
   formPhoto = { data: null, remove: false };
   ui.view = { type: 'form', id: id };
   showOverlay(sheet(r ? 'open' : 'close',
@@ -727,7 +762,7 @@ function saveNewDevice(form) {
     var mine = (S.me.devices || []).concat([devId]);
     return saveMe({ devices: mine, setup_done: true });
   }).then(function () {
-    ui.tab = type; ui.dev[type] = devId; ui.cat = 'all'; saveUi();
+    ui.tab = type; ui.dev[type] = devId; clearFilter(); saveUi();
     render(); openManage(devId); toast('Gerät angelegt ✓ Jetzt Programme / Kategorien eintragen.');
   }).catch(quiet);
 }
@@ -885,9 +920,12 @@ window.addEventListener('unhandledrejection', function (e) {
 /* ---------- Klicks ---------- */
 function installUrl() { return location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '').replace(/\/?$/, '/') + 'installieren.html'; }
 var actions = {
-  tab: function (el) { ui.tab = el.dataset.id; ui.cat = 'all'; saveUi(); render(); },
-  model: function (el) { var t = curType(); if (t) ui.dev[t.id] = el.dataset.id; ui.cat = 'all'; saveUi(); render(); },
-  cat: function (el) { ui.cat = el.dataset.id; renderChips(); renderGrid(); },
+  tab: function (el) { ui.tab = el.dataset.id; clearFilter(); saveUi(); render(); },
+  model: function (el) { var t = curType(); if (t) ui.dev[t.id] = el.dataset.id; clearFilter(); saveUi(); render(); },
+  allf: function () { clearFilter(); renderChips(); renderGrid(); },
+  favf: function () { ui.fav = !ui.fav; renderChips(); renderGrid(); },
+  gen: function (el) { var i = ui.gens.indexOf(el.dataset.id); if (i >= 0) ui.gens.splice(i, 1); else ui.gens.push(el.dataset.id); renderChips(); renderGrid(); },
+  prog: function (el) { var i = ui.progs.indexOf(el.dataset.id); if (i >= 0) ui.progs.splice(i, 1); else ui.progs.push(el.dataset.id); renderChips(); renderGrid(); },
   open: function (el) { if (el.dataset.id) openDetail(el.dataset.id); },
   close: closeOverlay,
   new: function () { openForm(null); },
@@ -919,7 +957,7 @@ var actions = {
   savePick: function () {
     var before = S.me.devices || [], added = ui.pick.filter(function (id) { return before.indexOf(id) < 0; });
     saveMe({ devices: ui.pick.slice(), setup_done: true }).then(function () {
-      if (added.length) { var d = devById(added[0]); if (d) { ui.tab = d.type; ui.dev[d.type] = d.id; ui.cat = 'all'; saveUi(); } }
+      if (added.length) { var d = devById(added[0]); if (d) { ui.tab = d.type; ui.dev[d.type] = d.id; clearFilter(); saveUi(); } }
       closeOverlay(); render(); toast('Gespeichert ✓');
     }).catch(quiet);
   },
@@ -940,7 +978,7 @@ var actions = {
     if (!confirm('Kategorie „' + c.name + '“ löschen? Die Rezepte bleiben erhalten, haben dann aber keine Kategorie.')) return;
     store.update('recipes', id === 'gen' ? { gen: c.id } : { device: id, cat: c.id }, id === 'gen' ? { gen: null } : { cat: null }, true)
       .then(function () { return store.remove('categories', { device: id, id: c.id }); })
-      .then(function () { if (ui.cat === c.id) ui.cat = 'all'; openManage(id); }).catch(quiet);
+      .then(function () { clearFilter(); openManage(id); }).catch(quiet);
   },
   delDevice: function () {
     var d = devById(ui.view.id); if (!d) return;
@@ -1025,11 +1063,11 @@ var actions = {
     var p = S.people.find(function (x) { return x.id === el.dataset.id; }); if (!p) return;
     Cloud.get('favorites?select=recipe_id&user_id=eq.' + p.id).then(function (rows) {
       var f = {}; rows.forEach(function (x) { f[x.recipe_id] = 1; });
-      ui.viewAs = { p: p, favs: f }; ui.tab = 'gen'; ui.cat = 'all';
+      ui.viewAs = { p: p, favs: f }; ui.tab = 'gen'; clearFilter();
       closeOverlay(); render(); window.scrollTo(0, 0);
     }).catch(function (e) { toast('Hat nicht geklappt: ' + e.message); });
   },
-  endViewAs: function () { ui.viewAs = null; ui.cat = 'all'; render(); },
+  endViewAs: function () { ui.viewAs = null; clearFilter(); render(); },
   clearErrors: function () { Cloud.del('errors?id=gt.0').then(openAdmin).catch(function (e) { toast(e.message); }); }
 };
 
