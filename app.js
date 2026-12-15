@@ -201,6 +201,13 @@ function linkUser(s, id) {
 function addMissingStart(s, all) {
   if (!all && (s.startVersion || 0) >= NINJA_DATA_VERSION) return 0;
   var D = defaultData(), n = 0;
+  if ((s.startVersion || 0) < 9) { // neue Gruppe „Kaffeestückchen“: Reihenfolge der Gruppen neu setzen
+    D.cats.forEach(function (c) {
+      if (c.device !== 'gen') return;
+      var x = s.cats.find(function (y) { return y.device === 'gen' && y.id === c.id; });
+      if (x) x.sort = c.sort;
+    });
+  }
   if ((s.startVersion || 0) < 7) { // neuer Tab „Grillen“: bei allen Benutzern einblenden (abwählbar unter „+ Geräte“)
     (s.users || []).forEach(function (u) {
       u.devices = u.devices || [];

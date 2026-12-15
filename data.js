@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 8;
+const NINJA_DATA_VERSION = 9;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -663,6 +663,58 @@ START_RECIPES.push(
     'Fleisch 1 Stunde vorher aus dem Kühlschrank nehmen. Den Fettdeckel rautenförmig einschneiden, nicht ins Fleisch.|Mit Öl, Salz und Pfeffer einreiben.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und das Fleisch mit der Fettseite nach oben darauflegen.|COMBI CRISP bei 200 °C 30 bis 35 Minuten, bis innen 54 bis 56 °C erreicht sind (rosa).|In Alufolie 15 Minuten ruhen lassen und dünn aufschneiden. Kalt ist es perfekt für Brötchen am nächsten Tag.')
 );
 
+/* ========== Kaffeestückchen wie beim Bäcker (Ninja Combi) ========== */
+// Süßer Hefeteig für Berliner (gleich bei allen drei Sorten)
+var BERLINER_TEIG = '500 g Weizenmehl Type 550|200 ml lauwarme Milch|60 g Zucker|1 Päckchen Vanillezucker|1 Päckchen Trockenhefe (7 g)|2 Eier|60 g weiche Butter|1 Prise Salz|abgeriebene Schale von 1/2 Zitrone';
+var BERLINER_SCHRITTE = 'Alle Teigzutaten außer der Butter 5 Minuten kneten. Butter dazugeben und noch 8 Minuten kneten, bis der Teig glatt und weich ist.|Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen, bis er doppelt so groß ist.|Teig in 12 Stücke teilen, zu glatten Kugeln formen und mit viel Abstand auf Backpapier setzen. Leicht flach drücken.|Noch 30 Minuten mit TEIGGARE gehen lassen.|BACKEN bei 180 °C 12 bis 14 Minuten, bis sie goldbraun sind. Passen nicht alle aufs Blech, in zwei Runden backen.|Gut zu wissen: Beim Bäcker werden Berliner in Fett schwimmend ausgebacken. Im Ninja werden sie gebacken. Sie sind dadurch weniger fettig und genauso fluffig.';
+START_RECIPES.push(
+  N('kaffee','bk01','backen','Berliner mit Zucker (ohne Füllung)',120,'180 °C',12,
+    BERLINER_TEIG + '|Zum Wälzen: 60 g flüssige Butter und 100 g Zucker',
+    BERLINER_SCHRITTE + '|Die noch warmen Berliner rundum mit flüssiger Butter bestreichen und sofort in Zucker wälzen.'),
+  N('kaffee','bk02','backen','Berliner mit Marmelade',125,'180 °C',12,
+    BERLINER_TEIG + '|250 g Erdbeer- oder Himbeerkonfitüre (glatt gerührt)|Puderzucker oder 60 g flüssige Butter und 100 g Zucker|Spritzbeutel mit langer, dünner Tülle',
+    BERLINER_SCHRITTE + '|Berliner 10 Minuten abkühlen lassen. Konfitüre in den Spritzbeutel füllen.|Mit der Tülle seitlich bis zur Mitte einstechen und je etwa 1 EL Konfitüre hineindrücken.|Mit Puderzucker bestäuben oder mit Butter bestreichen und in Zucker wälzen.'),
+  N('kaffee','bk03','backen','Pudding-Berliner',135,'180 °C',12,
+    BERLINER_TEIG + '|Für den Pudding: 1 Päckchen Vanillepuddingpulver, 400 ml Milch, 40 g Zucker|Puderzucker zum Bestäuben|Spritzbeutel mit langer, dünner Tülle',
+    'Zuerst den Pudding nach Packung kochen, Frischhaltefolie direkt auf die Oberfläche legen und kalt werden lassen.|' + BERLINER_SCHRITTE + '|Berliner abkühlen lassen. Pudding glatt rühren und in den Spritzbeutel füllen.|Seitlich einstechen und mit Pudding füllen, bis sie schwer werden.|Dick mit Puderzucker bestäuben.'),
+  N('kaffee','bk04','backen','Puddingteilchen',45,'200 °C',8,
+    '2 Rollen Blätterteig aus dem Kühlregal (je 275 g)|1 Päckchen Vanillepuddingpulver|400 ml Milch|40 g Zucker|8 Aprikosenhälften aus der Dose (nach Wunsch)|1 Eigelb mit 1 EL Milch|2 EL Aprikosenkonfitüre zum Glänzen',
+    'Pudding mit Milch und Zucker nach Packung kochen und abkühlen lassen. Vor dem Benutzen glatt rühren.|Blätterteig ausrollen und jede Rolle in 4 Quadrate schneiden.|Die vier Ecken jedes Quadrats zur Mitte einschlagen und leicht andrücken.|Je 2 EL Pudding in die Mitte geben und nach Wunsch eine Aprikosenhälfte daraufsetzen. Teigränder mit Eigelb bestreichen.|Auf Backpapier aufs Backblech legen und BACKEN bei 200 °C 14 bis 16 Minuten. In zwei Runden backen.|Konfitüre kurz erwärmen und die Teilchen damit bestreichen, dann glänzen sie wie beim Bäcker.'),
+  N('kaffee','bk05','backen','Puddingbrezel',45,'200 °C',6,
+    '2 Rollen Blätterteig aus dem Kühlregal (je 275 g)|1 Päckchen Vanillepuddingpulver|400 ml Milch|40 g Zucker|1 Eigelb mit 1 EL Milch|Für den Guss: 100 g Puderzucker und 2 EL Wasser',
+    'Pudding nach Packung kochen und abkühlen lassen.|Blätterteig ausrollen und jede Rolle längs in 3 Streifen schneiden (etwa 7 cm breit).|Jeden Streifen zu einer Brezel legen: Enden nach oben führen, einmal verdrehen und auf den Bogen drücken.|In beide Brezel-Augen reichlich Pudding füllen. Teig mit Eigelb bestreichen.|Auf Backpapier aufs Backblech legen und BACKEN bei 200 °C 15 bis 17 Minuten. In zwei Runden backen.|Puderzucker mit Wasser verrühren und die abgekühlten Brezeln damit beträufeln.'),
+  N('kaffee','bk06','backen','Apfeltaschen',40,'200 °C',8,
+    '2 Rollen Blätterteig aus dem Kühlregal (je 275 g)|3 Äpfel (z. B. Boskop)|2 EL Zucker|1 TL Zimt|1 EL Zitronensaft|2 EL Rosinen (nach Wunsch)|1 Eigelb mit 1 EL Milch|Für den Guss: 100 g Puderzucker und 2 EL Wasser',
+    'Äpfel schälen und in kleine Würfel schneiden. Mit Zucker, Zimt, Zitronensaft und Rosinen mischen.|Blätterteig ausrollen und jede Rolle in 4 Quadrate schneiden.|Apfelfüllung auf eine Hälfte jedes Quadrats geben, Rand frei lassen. Zu einem Dreieck zuklappen und die Ränder mit einer Gabel fest andrücken.|Oben zwei kleine Schlitze einschneiden und mit Eigelb bestreichen.|Auf Backpapier aufs Backblech legen und BACKEN bei 200 °C 16 bis 18 Minuten. In zwei Runden backen.|Abkühlen lassen und mit dem Zuckerguss beträufeln.'),
+  N('kaffee','bk07','backen','Quarktaschen',40,'200 °C',8,
+    '2 Rollen Blätterteig aus dem Kühlregal (je 275 g)|250 g Magerquark|50 g Zucker|1 Päckchen Vanillezucker|1 Eigelb für die Füllung|1 EL Speisestärke|abgeriebene Schale von 1/2 Zitrone|2 EL Rosinen (nach Wunsch)|1 Eigelb mit 1 EL Milch zum Bestreichen|Puderzucker',
+    'Quark, Zucker, Vanillezucker, Eigelb, Stärke und Zitronenschale glatt rühren. Nach Wunsch Rosinen unterheben.|Blätterteig ausrollen und jede Rolle in 4 Quadrate schneiden.|Je 2 EL Füllung in die Mitte geben und zu einem Dreieck zuklappen. Ränder mit einer Gabel fest andrücken.|Mit Eigelb bestreichen und oben einmal einstechen.|Auf Backpapier aufs Backblech legen und BACKEN bei 200 °C 16 bis 18 Minuten. In zwei Runden backen.|Abkühlen lassen und mit Puderzucker bestäuben.'),
+  N('kaffee','bk08','backen','Buttercroissants',300,'190 °C',12,
+    '500 g Weizenmehl Type 550|60 g Zucker|10 g Salz|1 Päckchen Trockenhefe (7 g)|140 ml kalte Milch|140 ml kaltes Wasser|40 g weiche Butter|250 g kalte Butter zum Einarbeiten|1 Ei zum Bestreichen',
+    'Mehl, Zucker, Salz, Hefe, Milch, Wasser und weiche Butter 5 Minuten zu einem glatten Teig kneten. Flach drücken, in Folie wickeln und 1 Stunde in den Kühlschrank legen.|Kalte Butter zwischen zwei Backpapieren mit dem Nudelholz zu einer Platte von 20 x 20 cm klopfen und kalt stellen.|Teig zu einem Rechteck von 20 x 40 cm ausrollen. Butterplatte auf eine Hälfte legen, die andere Hälfte darüberklappen und die Ränder gut zudrücken.|Auf 20 x 60 cm ausrollen und wie einen Brief in Drittel falten. 30 Minuten kühlen. Das Ausrollen und Falten noch zweimal wiederholen. So entstehen die vielen Schichten.|Teig 4 mm dick zu einem 25 cm breiten Streifen ausrollen und in lange Dreiecke schneiden (unten etwa 10 cm breit).|Jedes Dreieck von der breiten Seite her locker aufrollen und mit der Spitze nach unten auf Backpapier setzen.|Mit TEIGGARE bei nur 26 °C 1,5 bis 2 Stunden gehen lassen, bis sie fast doppelt so groß sind. Nicht wärmer, sonst schmilzt die Butter.|Mit verquirltem Ei bestreichen und BACKEN bei 190 °C 15 bis 18 Minuten, bis sie tief goldbraun sind. In Runden backen, den Rest so lange in den Kühlschrank stellen.'),
+  N('kaffee','bk09','backen','Schoko-Croissants (schnell)',25,'200 °C',6,
+    '1 Rolle Blätterteig aus dem Kühlregal (275 g)|100 g Zartbitterschokolade (oder 12 Schokostäbchen)|1 Ei zum Bestreichen|Puderzucker',
+    'Blätterteig ausrollen und in 6 Rechtecke schneiden.|An eine kurze Seite jeweils einen Streifen Schokolade legen, einmal einrollen, zweiten Streifen Schokolade darauflegen und fertig aufrollen.|Mit der Naht nach unten auf Backpapier legen und mit Ei bestreichen.|BACKEN bei 200 °C 14 bis 16 Minuten.|Etwas abkühlen lassen, die Schokolade ist innen sehr heiß. Mit Puderzucker bestäuben.'),
+  N('kaffee','bk10','backen','Laugenbrezeln mit Salz',110,'200 °C',8,
+    '500 g Weizenmehl Type 550|280 ml lauwarmes Wasser|30 g weiche Butter|1 Päckchen Trockenhefe (7 g)|1,5 TL Salz|1 TL Zucker|Für das Natronbad: 1 l Wasser und 4 EL Natron|grobes Brezelsalz',
+    'Mehl, Wasser, Butter, Hefe, Salz und Zucker 10 Minuten zu einem festen, glatten Teig kneten.|Abgedeckt mit TEIGGARE bei 35 °C 45 Minuten gehen lassen.|Teig in 8 Stücke teilen. Jedes zu einem 60 cm langen Strang rollen: in der Mitte dick, zu den Enden dünn.|Enden nach oben legen, zweimal umeinanderdrehen und auf den dicken Bauch drücken.|Brezeln ohne Abdeckung 30 Minuten in den Kühlschrank legen. Dann lassen sie sich gut ins Natronbad heben.|Wasser in einem normalen Topf auf dem Herd aufkochen, Natron vorsichtig einrühren (es schäumt). Hitze klein stellen.|Brezeln nacheinander 30 Sekunden ins Bad legen, mit dem Schaumlöffel herausheben und auf Backpapier setzen.|Den dicken Bauch mit einem scharfen Messer einschneiden und mit grobem Salz bestreuen.|BACKEN bei 200 °C 16 bis 18 Minuten, bis sie kräftig braun sind. In zwei Runden backen.'),
+  N('kaffee','bk11','backen','Laugenbrezeln ohne Salz (Butterbrezel)',115,'200 °C',8,
+    '500 g Weizenmehl Type 550|280 ml lauwarmes Wasser|30 g weiche Butter|1 Päckchen Trockenhefe (7 g)|1,5 TL Salz|1 TL Zucker|Für das Natronbad: 1 l Wasser und 4 EL Natron|Butter zum Bestreichen|nach Wunsch Sesam oder geriebener Käse',
+    'Teig genauso machen und formen wie bei den Laugenbrezeln mit Salz: 10 Minuten kneten, 45 Minuten TEIGGARE bei 35 °C, 8 Brezeln formen, 30 Minuten kühlen.|Brezeln 30 Sekunden ins heiße Natronbad legen und auf Backpapier setzen.|Den Bauch einschneiden. Kein Salz darauf, nach Wunsch Sesam oder Käse.|BACKEN bei 200 °C 16 bis 18 Minuten.|Für Butterbrezeln: abkühlen lassen, waagerecht aufschneiden und dünn mit Butter bestreichen. Am besten am selben Tag essen.'),
+  N('kaffee','bk12','backen','Streuselschnecken mit Pudding',130,'180 °C',10,
+    '400 g Weizenmehl Type 550|180 ml lauwarme Milch|50 g Zucker|1 Päckchen Trockenhefe (7 g)|1 Ei|50 g weiche Butter|1 Prise Salz|Für den Pudding: 1 Päckchen Vanillepuddingpulver, 400 ml Milch, 40 g Zucker|Für die Streusel: 100 g Mehl, 60 g Zucker, 60 g kalte Butter',
+    'Pudding nach Packung kochen und abkühlen lassen.|Alle Teigzutaten 10 Minuten zu einem weichen Teig kneten. Abgedeckt mit TEIGGARE bei 35 °C 60 Minuten gehen lassen.|Für die Streusel Mehl, Zucker und Butter mit den Fingern zu Krümeln reiben.|Teig zu einem Rechteck von 30 x 40 cm ausrollen. Pudding glatt rühren und dünn daraufstreichen.|Von der langen Seite her aufrollen und in 10 Scheiben schneiden. Flach auf Backpapier legen.|Streusel darauf verteilen und leicht andrücken. Noch 20 Minuten mit TEIGGARE gehen lassen.|BACKEN bei 180 °C 18 bis 20 Minuten. In zwei Runden backen.'),
+  N('kaffee','bk13','backen','Nussecken',60,'180 °C',16,
+    'Für den Teig: 200 g Mehl, 1/2 TL Backpulver, 75 g Zucker, 1 Päckchen Vanillezucker, 1 Ei, 75 g weiche Butter|3 EL Aprikosenkonfitüre|Für den Belag: 100 g Butter, 100 g Zucker, 1 Päckchen Vanillezucker, 2 EL Wasser, 100 g gemahlene und 100 g gehackte Haselnüsse|100 g Zartbitterschokolade',
+    'Teigzutaten schnell zu einem glatten Teig verkneten.|Backblech mit Backpapier auslegen und den Teig darauf gleichmäßig ausrollen oder mit den Händen andrücken.|Mit der Konfitüre bestreichen.|Butter, Zucker, Vanillezucker und Wasser in einem Topf aufkochen. Topf vom Herd nehmen, die Nüsse unterrühren und auf dem Teig verteilen.|BACKEN bei 180 °C 22 bis 25 Minuten, bis der Belag goldbraun ist.|Ganz abkühlen lassen, in Quadrate und dann in Dreiecke schneiden.|Schokolade schmelzen und die zwei spitzen Ecken jedes Dreiecks hineintauchen.'),
+  N('kaffee','bk14','backen','Amerikaner',40,'180 °C',10,
+    '125 g weiche Butter|100 g Zucker|1 Päckchen Vanillezucker|2 Eier|250 g Mehl|1 Päckchen Vanillepuddingpulver|2 TL Backpulver|100 ml Milch|Für den Guss: 150 g Puderzucker, 2 EL Zitronensaft, nach Wunsch 1 EL Kakao',
+    'Butter, Zucker und Vanillezucker schaumig rühren. Eier einzeln unterrühren.|Mehl, Puddingpulver und Backpulver mischen und abwechselnd mit der Milch unterrühren.|Mit zwei Esslöffeln 10 Häufchen mit viel Abstand auf Backpapier setzen und leicht glatt streichen.|BACKEN bei 180 °C 12 bis 14 Minuten. In zwei Runden backen.|Abkühlen lassen und umdrehen. Puderzucker mit Zitronensaft glatt rühren und die flache Unterseite damit bestreichen. Für die Hälfte nach Wunsch Kakao unterrühren.'),
+  N('kaffee','bk15','backen','Mandelhörnchen',40,'170 °C',10,
+    '200 g Marzipan-Rohmasse|75 g Puderzucker|1 Eiweiß|100 g Mandelblättchen|100 g Zartbitterschokolade',
+    'Marzipan in kleine Stücke zupfen und mit Puderzucker und Eiweiß zu einer glatten, klebrigen Masse verkneten.|Mit feuchten Händen 10 Rollen von etwa 12 cm formen.|In den Mandelblättchen wälzen und zu Hörnchen biegen.|Auf Backpapier legen und BACKEN bei 170 °C 12 bis 14 Minuten, bis die Mandeln leicht gebräunt sind.|Ganz abkühlen lassen. Schokolade schmelzen und die Enden der Hörnchen hineintauchen.')
+);
+
 /* Programm-Knöpfe beim Ninja Combi ohne das Wort „Combi“ (man ist ja schon beim Ninja Combi).
    „Backen“ und „Combi Backen“ sind ein Knopf; welche Taste man am Gerät drückt, steht im Rezept
    unter „So stellst du das Gerät ein“, und auf der Karte steht „Backen mit Dampf“. */
@@ -796,6 +848,7 @@ const GEN_CATS = [
   { id: 'pizza',     name: 'Pizza & Flammkuchen',  color: '#B8860B' },
   { id: 'fruehst',   name: 'Frühstück',            color: '#E9A23B' },
   { id: 'kuchen',    name: 'Kuchen, Brot & Gebäck', color: '#D9A441' },
+  { id: 'kaffee',    name: 'Kaffeestückchen',      color: '#C98A2B' },
   { id: 'dessert',   name: 'Desserts & Süßes',     color: '#C27BA0' },
   { id: 'getraenke', name: 'Getränke',             color: '#4F8A99' }
 ];
