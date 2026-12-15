@@ -58,8 +58,11 @@ function roleName(r) { return r === 'owner' ? 'Besitzer' : r === 'editor' ? 'dar
 /* ---------- Geräte und Kategorien ---------- */
 function sortBy(a, b) { return (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name)); }
 function myDevices() {
+  // Gewählt wird pro Geräte-Art: hat man ein Gerät einer Art, sieht man alle Geräte dieser Art
+  // (auch solche, die später dazukommen).
   var ids = viewer().devices || [];
-  return S.devices.filter(function (d) { return ids.indexOf(d.id) >= 0; }).sort(sortBy);
+  var types = S.devices.filter(function (d) { return ids.indexOf(d.id) >= 0; }).map(function (d) { return d.type; });
+  return S.devices.filter(function (d) { return types.indexOf(d.type) >= 0; }).sort(sortBy);
 }
 function typesShown() {
   var md = myDevices();
@@ -766,24 +769,23 @@ function requestWake() {
 function releaseWake() { try { if (wake) wake.release(); } catch (e) { } wake = null; }
 
 /* ---------- Meine Geräte (jeder wählt selbst) ---------- */
+// „Meine Geräte“: nur die Geräte-Arten (Combi-Geräte, Slush-Eis, Grillen) als große Knöpfe.
+// Wer eine Art wählt, bekommt alle Geräte dieser Art.
 function openPicker(first) {
   ui.view = { type: 'picker', first: !!first };
   ui.pick = (S.me.devices || []).slice();
   showOverlay(sheet(first ? null : 'close',
     '<div class="form"><h2>' + (first ? 'Welche Geräte hast du?' : 'Meine Geräte') + '</h2>' +
-    '<p>Tippe alles an, was du zu Hause hast. Oben siehst du dann nur diese Geräte. Im Tab „Allgemein“ stehen immer alle Rezepte.</p>' +
-    S.types.slice().sort(sortBy).map(function (t) {
-      var ds = S.devices.filter(function (d) { return d.type === t.id; }).sort(sortBy);
-      return ds.length ? '<div class="pgroup"><h3>' + esc(t.name) + '</h3><div class="pick">' + ds.map(pickBtn).join('') + '</div></div>' : '';
-    }).join('') +
-    '<button class="btn primary big" data-a="savePick">Fertig</button>' +
-    '<h3>Dein Gerät fehlt?</h3><p>Trag es ein. Dann können alle es auswählen und Rezepte dafür sammeln.</p>' +
-    '<button class="btn" data-a="newDevice">Neues Gerät eintragen</button></div>'));
+    '<p>Tippe an, was du zu Hause hast. Oben siehst du dann nur diese Tabs. Im Tab „Allgemein“ stehen immer alle Rezepte.</p>' +
+    '<div class="pick">' + S.types.slice().sort(sortBy).filter(function (t) { return typeDevIds(t.id).length; }).map(pickBtn).join('') + '</div>' +
+    '<button class="btn primary big" data-a="savePick">Fertig</button></div>'));
 }
-function pickBtn(d) {
-  var on = ui.pick.indexOf(d.id) >= 0, n = S.recipes.filter(function (r) { return r.device === d.id; }).length;
-  return '<button class="pickbtn' + (on ? ' on' : '') + '" data-a="togglePick" data-id="' + esc(d.id) + '" aria-pressed="' + on + '">' +
-    '<span class="tick" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="pname">' + esc(d.name) + '<small>' + n + ' Rezepte</small></span></button>';
+function typeDevIds(tid) { return S.devices.filter(function (d) { return d.type === tid; }).map(function (d) { return d.id; }); }
+function pickBtn(t) {
+  var ids = typeDevIds(t.id), on = ids.some(function (id) { return ui.pick.indexOf(id) >= 0; });
+  var n = S.recipes.filter(function (r) { return ids.indexOf(r.device) >= 0; }).length;
+  return '<button class="pickbtn' + (on ? ' on' : '') + '" data-a="togglePick" data-id="' + esc(t.id) + '" aria-pressed="' + on + '">' +
+    '<span class="tick" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="pname">' + esc(t.name) + '<small>' + n + ' Rezepte</small></span></button>';
 }
 function openNewDevice() {
   ui.view = { type: 'newdev' };
@@ -1002,14 +1004,16 @@ var actions = {
   endCook: function () { var id = cook && cook.id; stopCook(); if (id) openDetail(id); else closeOverlay(); },
   pick: function () { openPicker(false); },
   togglePick: function (el) {
-    var id = el.dataset.id, i = ui.pick.indexOf(id);
-    if (i >= 0) ui.pick.splice(i, 1); else ui.pick.push(id);
-    el.outerHTML = pickBtn(devById(id));
+    var t = S.types.find(function (x) { return x.id === el.dataset.id; }); if (!t) return;
+    var ids = typeDevIds(t.id), on = ids.some(function (id) { return ui.pick.indexOf(id) >= 0; });
+    ui.pick = ui.pick.filter(function (id) { return ids.indexOf(id) < 0; });
+    if (!on) ui.pick = ui.pick.concat(ids);
+    el.outerHTML = pickBtn(t);
   },
   savePick: function () {
     var before = S.me.devices || [], added = ui.pick.filter(function (id) { return before.indexOf(id) < 0; });
     saveMe({ devices: ui.pick.slice(), setup_done: true }).then(function () {
-      if (added.length) { var d = devById(added[0]); if (d) { ui.tab = d.type; ui.dev[d.type] = d.id; clearFilter(); saveUi(); } }
+      if (added.length) { var d = devById(added[0]); if (d) { ui.tab = d.type; ui.dev[d.type] = null; clearFilter(); saveUi(); } }
       closeOverlay(); render(); toast('Gespeichert ✓');
     }).catch(quiet);
   },
