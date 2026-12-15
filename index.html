@@ -18,14 +18,21 @@
     <a href="installieren.html">Als App aufs Handy holen <span aria-hidden="true">→</span></a>
     <button data-a="hideBanner" aria-label="Hinweis schließen">✕</button>
   </div>
+  <div id="viewAsBar" class="viewas" hidden></div>
   <header class="top">
     <h1 id="appName">Rezepte</h1>
-    <button class="icon-btn" data-a="settings" aria-label="Einstellungen">
-      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü
-    </button>
+    <div class="topbtns">
+      <button class="icon-btn" data-a="share" aria-label="App mit der Familie teilen">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>Teilen
+      </button>
+      <button class="icon-btn" data-a="settings" aria-label="Menü">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü
+      </button>
+    </div>
   </header>
 
-  <nav id="tabs" class="tabs" aria-label="Bereiche"></nav>
+  <nav id="tabs" class="tabs" aria-label="Geräte"></nav>
+  <nav id="models" class="models" aria-label="Marke und Modell" hidden></nav>
 
   <div class="searchbar">
     <label>
@@ -45,6 +52,8 @@
   <div id="overlay" class="overlay" hidden></div>
   <div id="toast" class="toast" hidden></div>
 
+  <script src="config.js"></script>
+  <script src="cloud.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 2;
+const NINJA_DATA_VERSION = 3;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -489,15 +489,129 @@ const START_RECIPES = [
     'Reste locker auf dem Gitter verteilen, nicht stapeln.|AUFWÄRMEN 5 bis 7 Minuten, nach der Hälfte schütteln.|Sofort servieren, sie sind wieder knusprig.')
 ];
 
-function buildDefaultState() {
+/* ========== Ninja SLUSHi (FS301EU) ==========
+   Programme: Slush, Frozen Cocktail, Frappé, Milkshake, Frozen Juice.
+   Regeln laut Anleitung: Füllmenge 475 ml bis 1,9 l, jede Mischung mindestens 5 g Zucker pro 100 ml,
+   niemals Eis oder Gefrorenes einfüllen, Frozen Cocktail mit 2,8 bis 16 % Alkohol. */
+const SLUSHI_CATS = [
+  { id: 'slush',    name: 'Slush',           color: '#3F7CAC' },
+  { id: 'juice',    name: 'Frozen Juice',    color: '#E9A23B' },
+  { id: 'frappe',   name: 'Frappé',          color: '#7A5230' },
+  { id: 'shake',    name: 'Milkshake',       color: '#C27BA0' },
+  { id: 'cocktail', name: 'Frozen Cocktail', color: '#9C2F2F' }
+];
+function slushiSetup(prog) {
+  return 'Behälter, Deckel und Tropfschale einsetzen. Füllmenge: mindestens 475 ml, höchstens 1,9 Liter (MAX-Linie).|' +
+    'Gerät mit POWER einschalten und das Programm ' + prog + ' wählen.|' +
+    'Niemals Eis oder Gefrorenes einfüllen. Die Mischung braucht mindestens 5 g Zucker pro 100 ml, sonst wird sie nicht richtig fest.|' +
+    'Tipp: Zutaten vorher im Kühlschrank kalt stellen, dann ist es schneller fertig.|' +
+    'Wenn es fertig ist: Becher unter den Hahn stellen und den Hebel langsam ziehen.';
+}
+const SLUSHI_SETUP = {
+  slush: slushiSetup('SLUSH'), juice: slushiSetup('FROZEN JUICE'), frappe: slushiSetup('FRAPPÉ'),
+  shake: slushiSetup('MILKSHAKE'), cocktail: slushiSetup('FROZEN COCKTAIL') + '|Der Alkoholgehalt der ganzen Mischung muss zwischen 2,8 und 16 % liegen.'
+};
+function S(id, cat, title, time, serv, ing, steps) {
+  var c = SLUSHI_CATS.find(function (x) { return x.id === cat; });
   return {
-    appName: 'Rezepte',
-    sel: 'ninja',
-    ninjaVersion: NINJA_DATA_VERSION,
-    devices: [{ id: 'ninja', name: 'Ninja Combi', categories: START_CATS.map(function (c) { return Object.assign({}, c); }) }],
-    recipes: START_RECIPES.map(function (r) { return Object.assign({}, r); })
+    id: id, dev: 'slushi', cat: cat, gen: 'getraenke', title: title, fn: c.name, time: time, temp: '', serv: serv,
+    setup: SLUSHI_SETUP[cat].split('|'), ing: ing.split('|'), steps: steps.split('|'), fav: false, img: null, start: true
   };
 }
+START_RECIPES.push(
+  S('sz01','slush','Kirsch-Slush',45,6,
+    '1 l Kirschnektar|500 ml Wasser|40 g Zucker',
+    'Zucker im Wasser verrühren, bis er sich ganz aufgelöst hat.|Mit dem Kirschnektar mischen und in den Behälter füllen.|Programm SLUSH starten und warten, bis die Anzeige fertig meldet.|In Becher zapfen und mit Strohhalm servieren.'),
+  S('sz02','slush','Blaue-Himbeere-Slush',45,6,
+    '250 ml Sirup Blaue Himbeere (mit Zucker, nicht zuckerfrei)|1,25 l kaltes Wasser',
+    'Sirup und Wasser gut verrühren.|In den Behälter füllen.|Programm SLUSH starten.|Zapfen, wenn es fertig ist.'),
+  S('sz03','slush','Zitronen-Slush',45,6,
+    '200 ml Zitronensaft (frisch gepresst und durch ein Sieb gegossen)|1,2 l Wasser|180 g Zucker',
+    'Zucker im Wasser vollständig auflösen.|Zitronensaft durch ein feines Sieb dazugießen, damit kein Fruchtfleisch hineinkommt.|In den Behälter füllen und Programm SLUSH starten.|Fertig zapfen. Schmeckt auch mit ein paar Minzblättern im Glas.'),
+  S('sz04','slush','Waldmeister-Slush',45,6,
+    '250 ml Waldmeistersirup (mit Zucker)|1,25 l kaltes Wasser',
+    'Sirup und Wasser verrühren.|In den Behälter füllen.|Programm SLUSH starten.|Grün und frisch zapfen.'),
+  S('sz05','slush','Apfel-Zimt-Slush für den Winter',45,6,
+    '1,2 l klarer Apfelsaft|300 ml Wasser|2 Zimtstangen|1 EL Zucker',
+    'Apfelsaft mit Zimtstangen und Zucker in einem Topf kurz erwärmen, 15 Minuten ziehen lassen.|Zimtstangen herausnehmen, Wasser dazugeben und im Kühlschrank ganz kalt werden lassen.|In den Behälter füllen und Programm SLUSH starten.|Wie ein eisiger Bratapfel zapfen.'),
+  S('sz06','juice','Frozen Orangensaft',40,6,
+    '1,5 l Orangensaft ohne Fruchtfleisch (gekühlt)',
+    'Orangensaft gut schütteln. Er muss ohne Fruchtfleisch sein.|In den Behälter füllen.|Programm FROZEN JUICE starten.|Zapfen, wenn es fertig ist.'),
+  S('sz07','juice','Frozen Multivitamin',40,6,
+    '1,5 l Multivitaminsaft ohne Fruchtfleisch (gekühlt)',
+    'Saft schütteln und in den Behälter füllen.|Programm FROZEN JUICE starten.|Fertig zapfen. Kinder lieben es.'),
+  S('sz08','juice','Frozen Mango-Maracuja',40,6,
+    '1 l Mango-Maracuja-Nektar (ohne Stückchen)|400 ml Wasser|30 g Zucker',
+    'Zucker im Wasser auflösen und mit dem Nektar mischen.|In den Behälter füllen.|Programm FROZEN JUICE starten.|Zapfen und mit einer Orangenscheibe servieren.'),
+  S('sz09','frappe','Kaffee-Frappé',40,5,
+    '600 ml starker Kaffee (abgekühlt)|600 ml Milch (3,5 %)|100 g Zucker',
+    'Zucker im noch warmen Kaffee auflösen und den Kaffee ganz abkühlen lassen.|Mit der Milch mischen und in den Behälter füllen.|Programm FRAPPÉ starten.|In Gläser zapfen, nach Wunsch mit Sahne.'),
+  S('sz10','frappe','Karamell-Frappé',40,5,
+    '600 ml starker Kaffee (abgekühlt)|500 ml Milch (3,5 %)|100 ml Karamellsirup|50 g Zucker',
+    'Zucker im warmen Kaffee auflösen, abkühlen lassen.|Mit Milch und Karamellsirup mischen.|In den Behälter füllen und Programm FRAPPÉ starten.|Zapfen und mit etwas Karamellsauce beträufeln.'),
+  S('sz11','shake','Vanille-Milchshake',40,5,
+    '1 l Milch (3,5 %)|200 ml Sahne|120 g Zucker|1 Päckchen Vanillezucker',
+    'Alle Zutaten verrühren, bis sich der Zucker ganz aufgelöst hat.|In den Behälter füllen.|Programm MILKSHAKE starten.|Dick und cremig zapfen.'),
+  S('sz12','shake','Schoko-Milchshake',40,5,
+    '1,2 l fertige Kakaomilch (gekühlt)|2 EL Zucker',
+    'Zucker in der Kakaomilch verrühren.|In den Behälter füllen.|Programm MILKSHAKE starten.|Zapfen und nach Wunsch mit Schokostreuseln bestreuen.'),
+  S('sz13','shake','Erdbeer-Milchshake',40,5,
+    '1 l Milch (3,5 %)|150 ml Erdbeersirup|50 g Zucker',
+    'Sirup und Zucker in die Milch rühren.|In den Behälter füllen.|Programm MILKSHAKE starten.|Rosa und cremig zapfen.'),
+  S('sz14','cocktail','Frozen Erdbeer-Daiquiri',50,5,
+    '200 ml weißer Rum (37,5 %)|250 ml Erdbeersirup|100 ml Limettensaft (ohne Fruchtfleisch)|650 ml Wasser',
+    'Alles gut verrühren. Die Mischung hat etwa 6 % Alkohol, das passt für das Gerät.|In den Behälter füllen.|Programm FROZEN COCKTAIL starten.|Zapfen. Nur für Erwachsene.'),
+  S('sz15','cocktail','Frozen Sangria',50,5,
+    '750 ml Rotwein (ca. 12,5 %)|500 ml Orangensaft ohne Fruchtfleisch|100 g Zucker|1 Zimtstange',
+    'Zucker im Orangensaft auflösen, Zimtstange 30 Minuten darin ziehen lassen und wieder herausnehmen.|Mit dem Rotwein mischen (etwa 7,5 % Alkohol).|In den Behälter füllen und Programm FROZEN COCKTAIL starten.|Zapfen und mit Orangenscheibe servieren. Nur für Erwachsene.'),
+  S('sz16','cocktail','Glühwein-Slush',50,6,
+    '1 l Glühwein (gut gekühlt)|400 ml klarer Apfelsaft',
+    'Glühwein am Vortag in den Kühlschrank stellen. Er muss ganz kalt sein.|Mit dem Apfelsaft mischen (etwa 7 % Alkohol).|In den Behälter füllen und Programm FROZEN COCKTAIL starten.|Zapfen. Der Weihnachtsmarkt-Hit im Eisformat. Nur für Erwachsene.')
+);
+
+/* ========== Geräte und Allgemein-Kategorien ========== */
+// Gerätearten sind die Tabs oben. Darin stehen die Marken und Modelle.
+const DEVICE_TYPES = [
+  { id: 'kombi', name: 'Kombi-Geräte', sort: 1 },
+  { id: 'slush', name: 'Slush-Eis',    sort: 2 }
+];
+const DEVICES = [
+  { id: 'ninja',  type: 'kombi', name: 'Ninja Combi 12-in-1', sort: 1, cats: START_CATS,  setup: NINJA_SETUP },
+  { id: 'slushi', type: 'slush', name: 'Ninja SLUSHi',        sort: 1, cats: SLUSHI_CATS, setup: SLUSHI_SETUP }
+];
+// Tab „Allgemein“: alle Rezepte, sortiert nach Art des Essens.
+const GEN_CATS = [
+  { id: 'fleisch',   name: 'Fleisch',              color: '#9C2F2F' },
+  { id: 'gefl',      name: 'Geflügel',             color: '#C8553D' },
+  { id: 'fisch',     name: 'Fisch',                color: '#3F7CAC' },
+  { id: 'gemuese',   name: 'Gemüse & Vegetarisch', color: '#6B8F4E' },
+  { id: 'nudeln',    name: 'Nudeln & Reis',        color: '#C98A2B' },
+  { id: 'suppen',    name: 'Suppen & Eintöpfe',    color: '#A0522D' },
+  { id: 'beilagen',  name: 'Beilagen & Snacks',    color: '#8A6B3F' },
+  { id: 'pizza',     name: 'Pizza & Brot',         color: '#B8860B' },
+  { id: 'fruehst',   name: 'Frühstück',            color: '#E9A23B' },
+  { id: 'kuchen',    name: 'Kuchen & Gebäck',      color: '#D9A441' },
+  { id: 'dessert',   name: 'Desserts & Süßes',     color: '#C27BA0' },
+  { id: 'getraenke', name: 'Getränke',             color: '#4F8A99' }
+];
+(function () {
+  var g = {
+    fleisch: 'h07 h14 h21 cm02 cm03 h22 cc01 b17 b18 b16 g01 g05 g07 g08 g12 k03 k09 wn07 sl01',
+    gefl: 'h01 h03 h08 h13 h28 k17 wn05 wn09 b20 b15 g02 g09 d04 d11 k06',
+    fisch: 'h05 h20 h26 h27 cm01 b19 g04 g11 d01 d07',
+    gemuese: 'h06 h09 h10 h11 h12 h16 h25 h29 b13 g03 g06 g10 d03 d06 d08 d09 wn08 k13 k14',
+    nudeln: 'b04 k01 k02 k10 k18 k07',
+    suppen: 'k04 k05 k08 k11 k15 k19 k20 k16',
+    beilagen: 'h02 h04 h15 h17 h18 h19 h23 h24 bs03 bs04 bs06 bs07 bs10 bs01 bs08 b03 bs05 d02 d10 bs02 bs09 wn06 aw02',
+    pizza: 'b05 b06 b11 b14 tg01 b12 aw01',
+    fruehst: 'fr01 fr05 fr07 fr02 fr03 fr04 d05 fr08 fr06',
+    kuchen: 'b01 b02 b07 b08 b09 b10 s02 s04 s08 wn01 wn02 wn03 tg02 tg03',
+    dessert: 's03 s07 s01 s05 s06 s09 k12'
+  };
+  var map = {};
+  Object.keys(g).forEach(function (k) { g[k].split(' ').forEach(function (id) { map[id] = k; }); });
+  START_RECIPES.forEach(function (r) { if (!r.gen) r.gen = map[r.id] || 'beilagen'; });
+})();
 
 // Fotos: zu jedem Rezept gibt es ein Bild in img/<id>.jpg (Quellen in img/QUELLEN.txt)
 const PHOTO_IDS = START_RECIPES.map(function (r) { return r.id; });
