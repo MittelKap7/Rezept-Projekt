@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 6;
+const NINJA_DATA_VERSION = 7;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -584,15 +584,111 @@ START_RECIPES.push(
   });
 })();
 
+/* ========== Grillen: Gasgrill, Holzkohlegrill, Elektrogrill ========== */
+// Programme = Grill-Methoden. Zeiten und Temperaturen sind Richtwerte, jeder Grill ist etwas anders.
+const GAS_CATS = [
+  { id: 'direkt',   name: 'Direkt grillen',   color: '#9C2F2F' },
+  { id: 'indirekt', name: 'Indirekt grillen', color: '#C8553D' },
+  { id: 'platte',   name: 'Grillplatte',      color: '#8A6B3F' },
+  { id: 'rauch',    name: 'Räuchern',         color: '#6E4B3A' }
+];
+const GAS_SETUP = {
+  direkt: 'Alle Brenner auf volle Stufe stellen und den Grill mit geschlossenem Deckel 10 bis 15 Minuten vorheizen (etwa 250 °C).|Rost mit der Grillbürste sauber machen und dünn einölen.|Grillgut direkt über die brennenden Brenner legen. Mit geschlossenem Deckel grillen und nur zum Wenden öffnen.',
+  indirekt: 'Alle Brenner 10 Minuten auf voller Stufe vorheizen.|Dann die mittleren Brenner ausschalten und die äußeren so einstellen, dass das Deckelthermometer die Temperatur aus dem Rezept zeigt.|Grillgut in die Mitte legen, wo kein Brenner brennt. Deckel zu und möglichst selten öffnen.',
+  platte: 'Grillplatte aus Gusseisen (Plancha) auf den Rost legen und 10 bis 15 Minuten auf hoher Stufe mit vorheizen.|Platte dünn mit Öl einpinseln.|Gut für Fisch, Garnelen und kleines Gemüse, weil nichts durch den Rost fällt.',
+  rauch: 'Räucherchips (z. B. Buche oder Erle) 30 Minuten in Wasser einweichen und in eine Räucherbox füllen.|Box auf einen äußeren Brenner auf voller Stufe legen, die anderen Brenner aus. So entsteht eine indirekte Seite.|Sobald es raucht, Grillgut auf die indirekte Seite legen und den Deckel schließen. Ziel: 110 bis 140 °C.'
+};
+const KOHLE_CATS = [
+  { id: 'direkt',   name: 'Direkt grillen',   color: '#9C2F2F' },
+  { id: 'indirekt', name: 'Indirekt grillen', color: '#C8553D' },
+  { id: 'rauch',    name: 'Räuchern',         color: '#6E4B3A' }
+];
+const KOHLE_SETUP = {
+  direkt: 'Anzündkamin mit Briketts oder Holzkohle füllen und mit Anzündwürfeln anzünden. Niemals Spiritus oder Benzin benutzen.|Nach 20 bis 30 Minuten, wenn die Kohle weiß-grau glüht, gleichmäßig unter dem Rost verteilen.|Rost einsetzen, 5 Minuten heiß werden lassen, abbürsten und dünn einölen.|Lüftungen offen lassen: je weiter offen, desto heißer.',
+  indirekt: 'Glühende Kohle nur auf eine Seite schieben oder links und rechts in Kohlekörbe füllen.|Auf die freie Stelle eine Aluschale mit etwas Wasser stellen.|Grillgut über die Schale legen, nicht über die Glut. Deckel zu.|Temperatur mit den Lüftungen regeln: weiter auf = heißer, weiter zu = kühler.',
+  rauch: 'Nur einen halben Anzündkamin Kohle anzünden und an den Rand legen (indirekt).|Eine Handvoll eingeweichte Räucherchips oder 2 bis 3 Räucherholzstücke auf die Glut legen.|Lüftungen fast schließen, bis der Grill 110 bis 130 °C hat. Deckel zu.|Alle 1 bis 2 Stunden nach der Glut sehen und ein paar Briketts nachlegen.'
+};
+const ELEKTRO_CATS = [
+  { id: 'rost',   name: 'Grillrost',   color: '#9C2F2F' },
+  { id: 'platte', name: 'Grillplatte', color: '#8A6B3F' },
+  { id: 'deckel', name: 'Mit Deckel',  color: '#C8553D' }
+];
+const ELEKTRO_SETUP = {
+  rost: 'Grill auf die höchste Stufe stellen und mit geschlossenem Deckel 10 Minuten vorheizen.|Rost dünn einölen.|Grillgut auflegen und den Deckel möglichst selten öffnen.|Nie mit Wasser löschen. Erst ausstecken und abkühlen lassen, dann reinigen.',
+  platte: 'Grillplatte (glatte Seite) einsetzen und auf höchster Stufe 10 Minuten vorheizen.|Dünn mit Öl einpinseln.|Gut für Fisch, Garnelen und kleines Gemüse.',
+  deckel: 'Grill auf mittlere Stufe stellen und mit geschlossenem Deckel vorheizen, bis das Thermometer die Temperatur aus dem Rezept zeigt.|Grillgut in die Mitte legen und den Deckel zu lassen.|Für dickere Stücke, die länger brauchen. Mit einem Fleischthermometer prüfen.'
+};
+// G(Gerät, Id, Programm, Gruppe, Foto, Titel, Minuten, Temperatur, Portionen, Zutaten, Schritte)
+function G(dev, id, cat, gen, pic, title, time, temp, serv, ing, steps) {
+  var cats = { gas: GAS_CATS, kohle: KOHLE_CATS, elektro: ELEKTRO_CATS }[dev];
+  var setup = { gas: GAS_SETUP, kohle: KOHLE_SETUP, elektro: ELEKTRO_SETUP }[dev];
+  var c = cats.find(function (x) { return x.id === cat; });
+  return {
+    id: id, dev: dev, cat: cat, gen: gen, pic: pic, title: title, fn: c.name, time: time, temp: temp, serv: serv,
+    setup: setup[cat].split('|'), ing: ing.split('|'), steps: steps.split('|'), fav: false, img: null, start: true
+  };
+}
+START_RECIPES.push(
+  /* ----- Gasgrill ----- */
+  G('gas','gs01','direkt','fleisch','g08','Rumpsteak vom Gasgrill',15,'250 °C',2,
+    '2 Rumpsteaks (je ca. 250 g, 3 cm dick)|1 EL Öl|grobes Salz|Pfeffer aus der Mühle',
+    'Steaks 30 Minuten vorher aus dem Kühlschrank nehmen, trocken tupfen und dünn mit Öl einreiben.|Auf den heißen Rost legen und 2 Minuten grillen. Um 90 Grad drehen und noch 1 Minute grillen, so entsteht das Rautenmuster.|Wenden und die andere Seite genauso grillen.|Brenner unter den Steaks ausschalten und die Steaks mit geschlossenem Deckel 3 bis 5 Minuten ziehen lassen. Innen 54 °C heißt medium.|5 Minuten ruhen lassen, dann salzen und pfeffern.'),
+  G('gas','gs02','indirekt','gefl','wn05','Ganzes Hähnchen vom Gasgrill',75,'180 °C',4,
+    '1 Hähnchen (ca. 1,5 kg)|2 EL Öl|2 TL Paprikapulver edelsüß|1 TL Salz|1/2 TL Pfeffer|1/2 Zitrone|ein paar Zweige Thymian',
+    'Hähnchen trocken tupfen. Öl mit Paprika, Salz und Pfeffer verrühren und das Hähnchen damit einreiben.|Zitrone und Thymian in den Bauchraum geben.|Mit der Brust nach oben in die Mitte des Grills legen, wo kein Brenner brennt. Deckel zu.|Etwa 70 bis 80 Minuten grillen, bis an der dicksten Stelle der Keule 80 °C erreicht sind.|10 Minuten ruhen lassen, dann zerteilen.'),
+  G('gas','gs03','platte','fisch','g04','Knoblauch-Garnelen von der Grillplatte',10,'hohe Stufe',2,
+    '300 g große Garnelen (geschält, ohne Darm)|3 EL Olivenöl|2 Knoblauchzehen|1 kleine Chili|1/2 Zitrone|Salz|1 EL gehackte Petersilie',
+    'Knoblauch fein hacken, Chili in Ringe schneiden. Mit dem Öl mischen und die Garnelen darin wenden.|Garnelen auf die heiße Platte legen und 2 Minuten braten.|Wenden und noch 1 bis 2 Minuten braten, bis sie rosa sind.|Mit Zitronensaft, Salz und Petersilie anrichten.'),
+  G('gas','gs04','rauch','fisch','g11','Heißgeräucherter Lachs',45,'120 °C',4,
+    '600 g Lachsfilet mit Haut|2 EL brauner Zucker|1 EL Salz|1/2 TL Pfeffer|1 Handvoll Räucherchips (Erle oder Buche)',
+    'Zucker, Salz und Pfeffer mischen und auf die Fleischseite des Lachses streuen. 30 Minuten im Kühlschrank ziehen lassen.|Lachs kurz abspülen und trocken tupfen.|Mit der Haut nach unten auf die indirekte Seite legen. Deckel zu.|Etwa 35 bis 45 Minuten räuchern, bis der Lachs innen 55 °C hat und sich leicht zerteilen lässt.|Warm oder kalt servieren.'),
+  G('gas','gs05','direkt','gemuese','g10','Gegrillte Paprika und Zucchini',15,'220 °C',4,
+    '2 Paprika (rot und gelb)|2 Zucchini|1 rote Zwiebel|4 EL Olivenöl|1 Knoblauchzehe|1 TL getrockneter Oregano|Salz und Pfeffer',
+    'Paprika in breite Streifen, Zucchini längs in Scheiben, Zwiebel in Spalten schneiden.|Öl mit zerdrücktem Knoblauch, Oregano, Salz und Pfeffer mischen und das Gemüse darin wenden.|Auf den heißen Rost legen und pro Seite 3 bis 4 Minuten grillen, bis Grillstreifen zu sehen sind.|Warm oder kalt als Beilage servieren.'),
+  /* ----- Holzkohlegrill ----- */
+  G('kohle','hk01','direkt','fleisch','g12','Bratwurst vom Holzkohlegrill',15,'mittlere Glut',4,
+    '8 grobe Bratwürste|8 Brötchen|Senf und Ketchup',
+    'Würste nicht einstechen, sonst laufen sie aus.|Am Rand der Glut auflegen, wo es nicht ganz so heiß ist.|Etwa 12 bis 15 Minuten grillen und dabei alle 2 bis 3 Minuten drehen.|Brötchen kurz mit auf den Rost legen und im Brötchen mit Senf servieren.'),
+  G('kohle','hk02','direkt','fleisch','g01','Nackensteaks mit Senf-Marinade',15,'starke Glut',4,
+    '4 Schweinenackensteaks (je ca. 2 cm dick)|3 EL Öl|2 EL mittelscharfer Senf|1 TL Paprikapulver|1 Knoblauchzehe|Salz und Pfeffer',
+    'Öl, Senf, Paprika und zerdrückten Knoblauch verrühren. Steaks damit einreiben und mindestens 1 Stunde im Kühlschrank ziehen lassen.|Steaks über die heiße Glut legen und pro Seite 4 bis 5 Minuten grillen.|Noch 3 Minuten am Rand ziehen lassen.|Salzen, pfeffern und servieren.'),
+  G('kohle','hk03','indirekt','fleisch','h22','Spareribs vom Holzkohlegrill',180,'130 °C',4,
+    '2 kg Schälrippchen (Spareribs)|3 EL brauner Zucker|2 EL Paprikapulver|1 EL Salz|1 TL Pfeffer|1 TL Knoblauchpulver|200 ml BBQ-Sauce',
+    'Auf der Rückseite die dünne Haut abziehen.|Zucker und Gewürze mischen und die Rippchen rundum damit einreiben.|Indirekt bei etwa 130 °C mit der Knochenseite nach unten auflegen, Deckel zu. 2 Stunden grillen.|Rippchen in Alufolie wickeln und 45 Minuten weitergrillen.|Auswickeln, mit BBQ-Sauce bestreichen und noch 15 Minuten grillen, bis die Sauce klebt.'),
+  G('kohle','hk04','rauch','fleisch','sl01','Pulled Pork vom Holzkohlegrill',600,'115 °C',8,
+    '2,5 kg Schweinenacken am Stück (ohne Knochen)|3 EL brauner Zucker|2 EL Paprikapulver geräuchert|1 EL Salz|1 TL Pfeffer|1 TL Knoblauchpulver|2 Handvoll Räucherholz|Burgerbrötchen und Krautsalat',
+    'Am Vorabend: Zucker und Gewürze mischen, das Fleisch rundum damit einreiben und in Folie über Nacht kühl stellen.|Grill indirekt auf 110 bis 120 °C bringen und Räucherholz auf die Glut legen.|Fleisch auf die indirekte Seite legen, Deckel zu. Alle 1 bis 2 Stunden Kohle nachlegen.|Nach etwa 9 bis 10 Stunden, wenn das Fleisch innen 92 °C hat, vom Grill nehmen.|In Folie gewickelt 30 Minuten ruhen lassen, dann mit zwei Gabeln zerzupfen und in Brötchen mit Krautsalat servieren.'),
+  G('kohle','hk05','direkt','gemuese','g06','Maiskolben mit Kräuterbutter',20,'mittlere Glut',4,
+    '4 Maiskolben (vorgegart)|60 g weiche Butter|1 EL gehackte Kräuter (Petersilie, Schnittlauch)|Salz',
+    'Butter mit Kräutern und einer Prise Salz verrühren.|Maiskolben über die Glut legen und 12 bis 15 Minuten grillen. Dabei immer wieder drehen.|Wenn sie rundum leicht gebräunt sind, mit der Kräuterbutter bestreichen und sofort servieren.'),
+  /* ----- Elektrogrill ----- */
+  G('elektro','eg01','rost','gefl','g02','Hähnchenspieße vom Elektrogrill',15,'höchste Stufe',4,
+    '600 g Hähnchenbrust|150 g Naturjoghurt|1 Knoblauchzehe|1 TL Paprikapulver|1/2 TL Kreuzkümmel|1/2 Zitrone|Salz|Holzspieße (vorher 30 Minuten in Wasser legen)',
+    'Hähnchen in 3 cm große Würfel schneiden.|Joghurt mit Knoblauch, Gewürzen, Zitronensaft und Salz verrühren und das Fleisch darin 1 Stunde marinieren.|Fleisch auf die Spieße stecken.|Auf den heißen Rost legen und 10 bis 12 Minuten grillen, dabei mehrmals drehen, bis es innen nicht mehr rosa ist.'),
+  G('elektro','eg02','rost','fleisch','g05','Burger vom Elektrogrill',15,'höchste Stufe',4,
+    '600 g Rinderhack|Salz und Pfeffer|4 Scheiben Cheddar|4 Burgerbrötchen|Salat, Tomate, Zwiebel|Ketchup oder Burgersauce',
+    'Hack in 4 Teile teilen und flache Patties formen, etwas größer als die Brötchen. In die Mitte eine kleine Delle drücken.|Patties auf den heißen Rost legen und 4 Minuten grillen.|Wenden, salzen, pfeffern und Käse darauflegen. Noch 3 bis 4 Minuten mit Deckel grillen.|Brötchen kurz anrösten und die Burger belegen.'),
+  G('elektro','eg03','platte','gemuese','g03','Gemüsespieße von der Grillplatte',15,'höchste Stufe',4,
+    '1 Zucchini|1 Paprika|1 rote Zwiebel|12 Champignons|12 Kirschtomaten|3 EL Olivenöl|1 TL Kräuter der Provence|Salz und Pfeffer|Spieße',
+    'Gemüse in mundgerechte Stücke schneiden und abwechselnd auf Spieße stecken.|Öl mit Kräutern, Salz und Pfeffer mischen und die Spieße damit bestreichen.|Auf die heiße Platte legen und 10 bis 12 Minuten braten, dabei immer wieder drehen.'),
+  G('elektro','eg04','deckel','gefl','g09','BBQ-Hähnchenschenkel mit Deckel',40,'180 °C',4,
+    '4 Hähnchenschenkel|2 EL Öl|1 TL Paprikapulver|1 TL Salz|1/2 TL Pfeffer|100 ml BBQ-Sauce',
+    'Schenkel trocken tupfen und mit Öl, Paprika, Salz und Pfeffer einreiben.|Mit der Hautseite nach oben in die Mitte legen und mit geschlossenem Deckel 30 Minuten grillen.|Wenden, mit BBQ-Sauce bestreichen und noch 5 bis 10 Minuten grillen, bis innen 80 °C erreicht sind.')
+);
+
 /* ========== Geräte und Allgemein-Kategorien ========== */
 // Gerätearten sind die Tabs oben. Darin stehen die Marken und Modelle.
 const DEVICE_TYPES = [
   { id: 'kombi', name: 'Combi-Geräte', short: 'Combi', sort: 1 }, // short: Name im Knopf „Alle …“
-  { id: 'slush', name: 'Slush-Eis',    sort: 2 }
+  { id: 'slush', name: 'Slush-Eis',    sort: 2 },
+  { id: 'grill', name: 'Grillen',      short: 'Grills', sort: 3 }
 ];
 const DEVICES = [
   { id: 'ninja',  type: 'kombi', name: 'Ninja Combi', sort: 1, cats: START_CATS,  setup: NINJA_SETUP },
-  { id: 'slushi', type: 'slush', name: 'Ninja SLUSHi',        sort: 1, cats: SLUSHI_CATS, setup: SLUSHI_SETUP }
+  { id: 'slushi', type: 'slush', name: 'Ninja SLUSHi', sort: 1, cats: SLUSHI_CATS, setup: SLUSHI_SETUP },
+  { id: 'gas',     type: 'grill', name: 'Gasgrill',       sort: 1, cats: GAS_CATS,     setup: GAS_SETUP },
+  { id: 'kohle',   type: 'grill', name: 'Holzkohlegrill', sort: 2, cats: KOHLE_CATS,   setup: KOHLE_SETUP },
+  { id: 'elektro', type: 'grill', name: 'Elektrogrill',   sort: 3, cats: ELEKTRO_CATS, setup: ELEKTRO_SETUP }
 ];
 // Tab „Allgemein“: alle Rezepte, sortiert nach Art des Essens.
 const GEN_CATS = [
@@ -629,5 +725,6 @@ const GEN_CATS = [
 })();
 
 // Fotos: zu jedem Rezept gibt es ein Bild in img/<id>.jpg (Quellen in img/QUELLEN.txt)
-const PHOTO_IDS = START_RECIPES.map(function (r) { return r.id; });
-START_RECIPES.forEach(function (r) { r.img = 'img/' + r.id + '.jpg'; });
+// Einige Grill-Rezepte nutzen das Foto eines ähnlichen Gerichts (pic).
+const PHOTO_IDS = START_RECIPES.map(function (r) { return r.pic || r.id; }).filter(function (id, i, a) { return a.indexOf(id) === i; });
+START_RECIPES.forEach(function (r) { r.img = 'img/' + (r.pic || r.id) + '.jpg'; delete r.pic; });

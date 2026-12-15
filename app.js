@@ -198,6 +198,12 @@ function linkUser(s, id) {
 function addMissingStart(s, all) {
   if (!all && (s.startVersion || 0) >= NINJA_DATA_VERSION) return 0;
   var D = defaultData(), n = 0;
+  if ((s.startVersion || 0) < 7) { // neuer Tab „Grillen“: bei allen Benutzern einblenden (abwählbar unter „+ Geräte“)
+    (s.users || []).forEach(function (u) {
+      u.devices = u.devices || [];
+      ['gas', 'kohle', 'elektro'].forEach(function (id) { if (u.devices.indexOf(id) < 0) u.devices.push(id); });
+    });
+  }
   if ((s.startVersion || 0) < 6) { // „Combi“ überall mit C (Tab „Combi-Geräte“, „Combi-Pfanne“)
     var fix = function (v) { return typeof v === 'string' ? v.replace(/Kombi/g, 'Combi') : v; };
     s.types.forEach(function (t) { t.name = fix(t.name); });
