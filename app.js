@@ -655,7 +655,7 @@ function openDetail(id) {
     '<div class="cookrow"><button class="btn primary big" data-a="cook" data-id="' + esc(r.id) + '">Kochen</button></div>' +
     (setup.length ? '<div class="setup"><h3>So stellst du das Gerät ein</h3>' + (dv ? '<p class="dname">' + esc(dv.name) + '</p>' : '') +
       '<ul>' + setup.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '') +
-    '<h3>Zutaten</h3><ul class="ings">' + (r.ing || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+    '<h3>Zutaten</h3><ul class="ings">' + (r.ing || []).map(zutatHtml).join('') + '</ul>' +
     '<h3>Zubereitung</h3><ol class="steps">' + (r.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
     '<div class="note">Zeiten und Temperaturen sind Richtwerte. Jedes Gerät gart etwas anders. Bitte zwischendurch nachsehen.</div>' +
     (canEdit(r) ? '<div class="row"><button class="btn" data-a="edit" data-id="' + esc(r.id) + '">Bearbeiten</button>' +

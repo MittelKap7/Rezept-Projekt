@@ -147,7 +147,10 @@ svg.i { width: 1.2em; height: 1.2em; vertical-align: -.22em; fill: none; stroke:
 .fact { background: var(--paper); padding: 10px 16px; font-weight: 700; font-size: 1.1rem; }
 .fact small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
 .ings { list-style: none; margin: 0; padding: 0; border-top: var(--bw) solid var(--ink); }
-.ings li { padding: 12px 4px; border-bottom: 1px solid #DCCBB5; font-size: 1.1rem; }
+.ings li { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #DCCBB5; font-size: 1.1rem; }
+.ings .zi { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: var(--bw) solid var(--ink); border-radius: 10px; box-shadow: var(--sh-sm); }
+.ings .zi svg { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ings .za { flex: none; min-width: 4.2em; font-weight: 700; color: var(--primary); }
 .steps { counter-reset: s; list-style: none; margin: 0; padding: 0; }
 .steps li { counter-increment: s; padding: 4px 0 18px 62px; position: relative; font-size: 1.12rem; min-height: 54px; }
 .steps li::before {
