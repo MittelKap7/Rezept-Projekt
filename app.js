@@ -113,19 +113,24 @@ function render() {
   renderTabs(); renderChips(); renderGrid();
 }
 function renderTabs() {
-  // Tabs nur zeigen, wenn es mehr als einen Bereich gibt (neue Bereiche über das Menü).
+  // Bereiche (z. B. Ninja Combi) immer zeigen; neue Bereiche legt man über das Menü an.
   var t = $('#tabs');
-  t.hidden = state.devices.length < 2;
   t.innerHTML = state.devices.map(function (d) {
     return '<button class="tab' + (d.id === state.sel ? ' on' : '') + '" data-a="tab" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
   }).join('');
 }
 function renderChips() {
   var d = dev();
-  var h = '<button class="chip' + (ui.cat === 'all' ? ' on' : '') + '" data-a="cat" data-id="all">Alle</button>';
-  h += '<button class="chip' + (ui.cat === 'fav' ? ' on' : '') + '" data-a="cat" data-id="fav">Favoriten</button>';
+  var mine = state.recipes.filter(function (r) { return r.dev === d.id; });
+  var count = function (fn) { return mine.filter(fn).length; };
+  var chip = function (id, name, n) {
+    return '<button class="chip' + (ui.cat === id ? ' on' : '') + '" data-a="cat" data-id="' + esc(id) + '">' +
+      esc(name) + ' <span class="count">' + n + '</span></button>';
+  };
+  var h = chip('all', 'Alle', mine.length);
+  h += chip('fav', 'Favoriten', count(function (r) { return r.fav; }));
   h += d.categories.map(function (c) {
-    return '<button class="chip' + (ui.cat === c.id ? ' on' : '') + '" data-a="cat" data-id="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+    return chip(c.id, c.name, count(function (r) { return r.cat === c.id; }));
   }).join('');
   $('#chips').innerHTML = h;
 }
@@ -357,7 +362,7 @@ var actions = {
   fav: function (el, e) {
     e.stopPropagation();
     var r = byId(el.dataset.id); if (!r) return;
-    r.fav = !r.fav; save(); renderGrid();
+    r.fav = !r.fav; save(); renderChips(); renderGrid();
     var b = $('#detailFav'); if (b) b.outerHTML = favBtn(r);
   },
   del: function (el) {

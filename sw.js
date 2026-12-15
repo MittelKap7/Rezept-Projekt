@@ -2,7 +2,7 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
 importScripts('data.js'); // liefert PHOTO_IDS
-const CACHE = 'rezepte-v5';
+const CACHE = 'rezepte-v6';
 const FILES = ['./', './index.html', './style.css', './app.js', './data.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/icon-180.png']
   .concat(PHOTO_IDS.map(function (id) { return './img/' + id + '.jpg'; }));
