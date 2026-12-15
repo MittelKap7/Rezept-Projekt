@@ -484,6 +484,11 @@ function render() {
   } else bar.hidden = true;
   renderTabs(); renderChips(); renderGrid();
 }
+// Kurzname einer Geräte-Art für den Knopf „Alle …“ (z. B. „Alle Combi“)
+function typeShort(t) {
+  var d = DEVICE_TYPES.find(function (x) { return x.id === t.id; });
+  return (d && d.short) || t.short || String(t.name).split(/[-\s]/)[0];
+}
 function renderTabs() {
   var ts = typesShown();
   if (ui.tab !== 'gen' && !ts.some(function (t) { return t.id === ui.tab; })) ui.tab = 'gen';
@@ -495,7 +500,7 @@ function renderTabs() {
   var cd = curDev();
   // Unter jeder Geräte-Art: „Allgemein“ (alle Rezepte dieser Art) und die einzelnen Geräte.
   // „Alle Kombi“, „Alle Slush“ …: erstes Wort der Geräte-Art
-  m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Alle ' + esc(String(t.name).split(/[-\s]/)[0]) + '</button>' +
+  m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Alle ' + esc(typeShort(t)) + '</button>' +
     devicesOfType(t.id).map(function (d) {
       return '<button class="model' + (cd && d.id === cd.id ? ' on' : '') + '" data-a="model" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
     }).join('');

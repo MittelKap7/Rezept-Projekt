@@ -587,7 +587,7 @@ START_RECIPES.push(
 /* ========== Geräte und Allgemein-Kategorien ========== */
 // Gerätearten sind die Tabs oben. Darin stehen die Marken und Modelle.
 const DEVICE_TYPES = [
-  { id: 'kombi', name: 'Kombi-Geräte', sort: 1 },
+  { id: 'kombi', name: 'Kombi-Geräte', short: 'Combi', sort: 1 }, // short: Name im Knopf „Alle …“
   { id: 'slush', name: 'Slush-Eis',    sort: 2 }
 ];
 const DEVICES = [
