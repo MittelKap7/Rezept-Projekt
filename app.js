@@ -96,10 +96,14 @@ function toast(msg) {
   var t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3200);
 }
+var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3 5 6.4 5c2 0 3.3 1.1 4.1 2.3h3c.8-1.2 2.1-2.3 4.1-2.3C21 5 22.7 8.4 21.2 11.4 19 15.6 12 20 12 20z" stroke-linejoin="round"/></svg>';
+function placeholder(color, text, cls) {
+  return '<div class="ph' + (cls ? ' ' + cls : '') + '" style="--c:' + esc(color) + '"><span>' + esc(text) + '</span></div>';
+}
 function visual(r, big) {
   var p = photoOf(r), c = catOf(r);
   if (p) return '<img src="' + esc(p) + '" alt="' + esc(r.title) + '"' + (big ? '' : ' loading="lazy"') + '>';
-  return '<div class="ph" style="--c:' + esc(c.color) + '"><span>' + esc(r.emoji || c.emoji) + '</span></div>';
+  return placeholder(c.color || '#C8553D', (r.title || '?').trim().charAt(0).toUpperCase());
 }
 
 /* ---------- Anzeige: Hauptseite ---------- */
@@ -109,18 +113,20 @@ function render() {
   renderTabs(); renderChips(); renderGrid();
 }
 function renderTabs() {
-  $('#tabs').innerHTML = state.devices.map(function (d) {
+  // Tabs nur zeigen, wenn es mehr als einen Bereich gibt (neue Bereiche über das Menü).
+  var t = $('#tabs');
+  t.hidden = state.devices.length < 2;
+  t.innerHTML = state.devices.map(function (d) {
     return '<button class="tab' + (d.id === state.sel ? ' on' : '') + '" data-a="tab" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
-  }).join('') + '<button class="tab add" data-a="addDevice" aria-label="Neuen Bereich anlegen">＋ Neu</button>';
+  }).join('');
 }
 function renderChips() {
   var d = dev();
   var h = '<button class="chip' + (ui.cat === 'all' ? ' on' : '') + '" data-a="cat" data-id="all">Alle</button>';
-  h += '<button class="chip' + (ui.cat === 'fav' ? ' on' : '') + '" data-a="cat" data-id="fav">♥ Favoriten</button>';
+  h += '<button class="chip' + (ui.cat === 'fav' ? ' on' : '') + '" data-a="cat" data-id="fav">Favoriten</button>';
   h += d.categories.map(function (c) {
-    return '<button class="chip' + (ui.cat === c.id ? ' on' : '') + '" data-a="cat" data-id="' + esc(c.id) + '">' + esc(c.emoji) + ' ' + esc(c.name) + '</button>';
+    return '<button class="chip' + (ui.cat === c.id ? ' on' : '') + '" data-a="cat" data-id="' + esc(c.id) + '">' + esc(c.name) + '</button>';
   }).join('');
-  h += '<button class="chip edit" data-a="manage">✏️ Bereich bearbeiten</button>';
   $('#chips').innerHTML = h;
 }
 function filtered() {
@@ -140,18 +146,18 @@ function renderGrid() {
   var list = filtered();
   if (!list.length) {
     $('#grid').innerHTML = '<div class="empty">' + (ui.q ? 'Nichts gefunden. Versuch es mit einem anderen Wort.' :
-      ui.cat === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz ♡.' :
+      ui.cat === 'fav' ? 'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz.' :
         'Hier ist noch nichts. Tippe unten auf „Neues Rezept“.') + '</div>';
     return;
   }
   $('#grid').innerHTML = list.map(function (r) {
     var meta = [];
-    if (r.time) meta.push('⏱ ' + fmtTime(r.time));
-    if (r.temp) meta.push('🌡 ' + esc(r.temp));
+    if (r.time) meta.push(fmtTime(r.time));
+    if (r.temp) meta.push(esc(r.temp));
     if (r.fn) meta.push(esc(r.fn));
     return '<article class="card" data-a="open" data-id="' + esc(r.id) + '" tabindex="0" role="button">' +
       '<div class="pic">' + visual(r) + '</div>' +
-      '<button class="heart" data-a="fav" data-id="' + esc(r.id) + '" aria-label="Favorit">' + (r.fav ? '♥' : '♡') + '</button>' +
+      '<button class="heart' + (r.fav ? ' on' : '') + '" data-a="fav" data-id="' + esc(r.id) + '" aria-label="Favorit" aria-pressed="' + !!r.fav + '">' + HEART + '</button>' +
       '<div class="body"><h3>' + esc(r.title) + '</h3><div class="meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div></div></article>';
   }).join('');
 }
@@ -173,23 +179,28 @@ function openDetail(id) {
   var r = byId(id); if (!r) return;
   ui.view = { type: 'detail', id: id };
   var facts = '';
-  if (r.time) facts += '<div class="fact"><small>Zeit</small>⏱ ' + fmtTime(r.time) + '</div>';
-  if (r.temp) facts += '<div class="fact"><small>Temperatur</small>🌡 ' + esc(r.temp) + '</div>';
-  if (r.serv) facts += '<div class="fact"><small>Portionen</small>🍽 ' + esc(r.serv) + '</div>';
-  if (r.fn) facts += '<div class="fact"><small>Ninja-Funktion</small>' + esc(r.fn) + '</div>';
+  if (r.time) facts += '<div class="fact"><small>Zeit</small>' + fmtTime(r.time) + '</div>';
+  if (r.temp) facts += '<div class="fact"><small>Temperatur</small>' + esc(r.temp) + '</div>';
+  if (r.serv) facts += '<div class="fact"><small>Portionen</small>' + esc(r.serv) + '</div>';
+  if (r.fn) facts += '<div class="fact"><small>Funktion</small>' + esc(r.fn) + '</div>';
   var c = catOf(r);
   showOverlay(
     '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="close">← Zurück</button>' +
-    '<button class="btn" data-a="fav" data-id="' + esc(r.id) + '" id="detailFav">' + (r.fav ? '♥ Favorit' : '♡ Favorit') + '</button></div>' +
+    favBtn(r) + '</div>' +
     '<div class="hero">' + visual(r, true) + '</div>' +
-    '<div class="pad"><div class="meta" style="margin-bottom:4px">' + esc(c.emoji) + ' ' + esc(c.name) + '</div>' +
-    '<h2>' + esc(r.title) + '</h2><div class="facts">' + facts + '</div>' +
-    '<div class="row"><button class="btn primary big" data-a="cook" data-id="' + esc(r.id) + '">▶ Kochmodus starten</button></div>' +
+    '<div class="pad"><div class="kicker">' + esc(c.name) + '</div>' +
+    '<h2>' + esc(r.title) + '</h2>' + (facts ? '<div class="facts">' + facts + '</div>' : '') +
+    '<div class="cookrow"><button class="btn primary big" data-a="cook" data-id="' + esc(r.id) + '">Kochen</button></div>' +
     '<h3>Zutaten</h3><ul class="ings">' + (r.ing || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
     '<h3>Zubereitung</h3><ol class="steps">' + (r.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-    '<div class="note">💡 Zeiten und Temperaturen sind Richtwerte. Jedes Gerät gart etwas anders. Bitte zwischendurch nachsehen und bei Bedarf anpassen.</div>' +
-    '<div class="row"><button class="btn" data-a="edit" data-id="' + esc(r.id) + '">✏️ Bearbeiten</button>' +
-    '<button class="btn danger" data-a="del" data-id="' + esc(r.id) + '">🗑 Löschen</button></div></div></div>');
+    '<div class="note">Zeiten und Temperaturen sind Richtwerte. Jedes Gerät gart etwas anders. Bitte zwischendurch nachsehen.</div>' +
+    '<div class="row"><button class="btn" data-a="edit" data-id="' + esc(r.id) + '">Bearbeiten</button>' +
+    '<button class="btn danger" data-a="del" data-id="' + esc(r.id) + '">Löschen</button></div></div></div>');
+}
+function favBtn(r) {
+  return '<button class="btn favbtn' + (r.fav ? ' on' : '') + '" data-a="fav" data-id="' + esc(r.id) + '" id="detailFav" style="color:var(--primary)">' +
+    '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + HEART.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>' +
+    '<span style="color:var(--ink)">' + (r.fav ? 'Favorit' : 'Merken') + '</span></button>';
 }
 
 function openForm(id) {
@@ -197,16 +208,16 @@ function openForm(id) {
   formPhoto = { data: null, remove: false };
   var cats = d.categories.map(function (c) {
     var sel = r ? r.cat === c.id : (ui.cat === c.id || (!ui.cat && c === d.categories[0]));
-    return '<option value="' + esc(c.id) + '"' + (sel ? ' selected' : '') + '>' + esc(c.emoji) + ' ' + esc(c.name) + '</option>';
+    return '<option value="' + esc(c.id) + '"' + (sel ? ' selected' : '') + '>' + esc(c.name) + '</option>';
   }).join('');
   var cur = r ? photoOf(r) : null;
   ui.view = { type: 'form', id: id };
   showOverlay(
-    '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="' + (r ? 'open' : 'close') + '" data-id="' + (r ? esc(r.id) : '') + '">✕ Abbrechen</button></div>' +
-    '<form id="rf" class="form" autocomplete="off"><h2 style="margin:0">' + (r ? 'Rezept bearbeiten' : 'Neues Rezept') + '</h2>' +
+    '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="' + (r ? 'open' : 'close') + '" data-id="' + (r ? esc(r.id) : '') + '">← Abbrechen</button></div>' +
+    '<form id="rf" class="form" autocomplete="off"><h2>' + (r ? 'Rezept bearbeiten' : 'Neues Rezept') + '</h2>' +
     '<label>Name des Rezepts<input name="title" required maxlength="120" value="' + esc(r ? r.title : '') + '" placeholder="z. B. Knusprige Hähnchenschenkel"></label>' +
-    '<div class="photo-box"><div class="prev" id="prev">' + (r ? visual(r, true) : '<div class="ph" style="--c:#C8553D"><span>📷</span></div>') + '</div>' +
-    '<span class="filebtn btn">📷 Foto auswählen<input type="file" accept="image/*" id="photoIn"></span>' +
+    '<div class="photo-box"><div class="prev" id="prev">' + (r ? visual(r, true) : placeholder('#F3E7D6', 'Noch kein Foto', 'photo')) + '</div>' +
+    '<span class="filebtn btn">Foto auswählen<input type="file" accept="image/*" id="photoIn"></span>' +
     '<button type="button" class="btn ghost" data-a="rmPhoto"' + (cur ? '' : ' hidden') + ' id="rmPhoto">Foto entfernen</button></div>' +
     '<label>Kategorie<select name="cat">' + cats + '</select></label>' +
     '<label>Ninja-Funktion<input name="fn" list="fnList" value="' + esc(r ? r.fn : '') + '" placeholder="z. B. Heißluft"></label>' +
@@ -216,7 +227,7 @@ function openForm(id) {
     '<label>Portionen<input name="serv" type="number" min="1" inputmode="numeric" value="' + esc(r ? r.serv : '') + '"></label>' +
     '<label>Zutaten<small>Eine Zutat pro Zeile</small><textarea name="ing" placeholder="500 g Kartoffeln&#10;2 EL Öl&#10;Salz">' + esc(r ? (r.ing || []).join('\n') : '') + '</textarea></label>' +
     '<label>Zubereitung<small>Ein Schritt pro Zeile</small><textarea name="steps" placeholder="Kartoffeln schälen.&#10;Mit Öl mischen.&#10;Bei 200 °C garen.">' + esc(r ? (r.steps || []).join('\n') : '') + '</textarea></label>' +
-    '<button class="btn primary big" type="submit">💾 Speichern</button></form></div>');
+    '<button class="btn primary big" type="submit">Speichern</button></form></div>');
 }
 
 function saveForm(form) {
@@ -248,13 +259,13 @@ function renderCook() {
   var r = byId(cook.id), s = cook.steps[cook.i], last = cook.i === cook.steps.length - 1;
   var body = s.list ? '<ul>' + s.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="ctext">' + esc(s.text) + '</div>';
   var hint = '';
-  if (cook.i === 1 && (r.temp || r.time)) hint = '<p style="opacity:.75;font-size:1.2rem;margin-top:22px">' + (r.fn ? esc(r.fn) + ' · ' : '') + (r.temp ? esc(r.temp) + ' · ' : '') + (r.time ? 'ca. ' + fmtTime(r.time) : '') + '</p>';
+  if (cook.i === 1 && (r.temp || r.time)) hint = '<p class="hint">' + (r.fn ? esc(r.fn) + ' · ' : '') + (r.temp ? esc(r.temp) + ' · ' : '') + (r.time ? 'ca. ' + fmtTime(r.time) : '') + '</p>';
   showOverlay(
-    '<div class="ctop"><span>' + esc(r.title) + '</span><button class="btn" data-a="endCook">✕ Beenden</button></div>' +
+    '<div class="ctop"><span>' + esc(r.title) + '</span><button class="btn" data-a="endCook">Beenden</button></div>' +
     '<div class="prog"><i style="width:' + Math.round((cook.i + 1) / cook.steps.length * 100) + '%"></i></div>' +
     '<div class="cbody"><div class="ctitle">' + esc(s.t) + '</div>' + body + hint + '</div>' +
-    '<div class="cnav"><button class="btn" data-a="cookPrev"' + (cook.i === 0 ? ' disabled style="opacity:.35"' : '') + '>← Zurück</button>' +
-    '<button class="btn primary" data-a="' + (last ? 'endCook' : 'cookNext') + '">' + (last ? 'Fertig 🎉' : 'Weiter →') + '</button></div>', 'cook');
+    '<div class="cnav"><button class="btn" data-a="cookPrev"' + (cook.i === 0 ? ' disabled' : '') + '>← Zurück</button>' +
+    '<button class="btn primary" data-a="' + (last ? 'endCook' : 'cookNext') + '">' + (last ? 'Fertig' : 'Weiter →') + '</button></div>', 'cook');
 }
 function stopCook() { cook = null; releaseWake(); }
 function requestWake() {
@@ -267,15 +278,15 @@ document.addEventListener('visibilitychange', function () { if (cook && document
 function openManage() {
   var d = dev(); ui.view = { type: 'manage' };
   showOverlay(
-    '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="saveManage">✓ Fertig</button></div>' +
-    '<div class="form"><h2 style="margin:0">Bereich bearbeiten</h2>' +
+    '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="saveManage">← Fertig</button></div>' +
+    '<div class="form"><h2>Bereich bearbeiten</h2>' +
     '<label>Name des Bereichs (Tab)<input id="mName" value="' + esc(d.name) + '" maxlength="40"></label>' +
-    '<div><strong>Kategorien</strong><small style="display:block;color:var(--muted);margin:2px 0 8px">Symbol, Name und Löschen</small>' +
+    '<div><strong>Kategorien</strong><small style="display:block;color:var(--muted);margin:2px 0 8px">Namen ändern oder Kategorie löschen</small>' +
     '<div style="display:grid;gap:8px">' + d.categories.map(function (c) {
-      return '<div class="catrow" data-cid="' + esc(c.id) + '"><input class="emo" value="' + esc(c.emoji) + '" maxlength="4" aria-label="Symbol">' +
-        '<input class="cname" value="' + esc(c.name) + '" maxlength="30" aria-label="Name"><button class="btn danger" data-a="delCat" data-id="' + esc(c.id) + '" aria-label="Kategorie löschen">🗑</button></div>';
-    }).join('') + '</div><div class="row"><button class="btn" data-a="addCat">＋ Kategorie hinzufügen</button></div></div>' +
-    (state.devices.length > 1 ? '<button class="btn danger" data-a="delDevice">🗑 Diesen ganzen Bereich löschen</button>' : '') +
+      return '<div class="catrow" data-cid="' + esc(c.id) + '">' +
+        '<input class="cname" value="' + esc(c.name) + '" maxlength="30" aria-label="Name"><button class="btn danger" data-a="delCat" data-id="' + esc(c.id) + '" aria-label="Kategorie löschen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    }).join('') + '</div><div class="row"><button class="btn" data-a="addCat">Kategorie hinzufügen</button></div></div>' +
+    (state.devices.length > 1 ? '<button class="btn danger" data-a="delDevice">Diesen ganzen Bereich löschen</button>' : '') +
     '</div></div>');
 }
 function applyManage() {
@@ -284,7 +295,7 @@ function applyManage() {
   document.querySelectorAll('.catrow').forEach(function (row) {
     var c = d.categories.find(function (x) { return x.id === row.dataset.cid; });
     if (!c) return;
-    c.emoji = row.querySelector('.emo').value.trim() || '🍽️';
+    c.emoji = c.emoji || '';
     c.name = row.querySelector('.cname').value.trim() || c.name;
   });
   save();
@@ -295,19 +306,23 @@ function openSettings() {
   ui.view = { type: 'settings' };
   showOverlay(
     '<div class="sheet"><div class="bar"><button class="btn ghost" data-a="close">← Zurück</button></div>' +
-    '<div class="form"><h2 style="margin:0">Einstellungen</h2>' +
+    '<div class="form"><h2>Einstellungen</h2>' +
     '<label>Name der App<input id="sName" value="' + esc(state.appName) + '" maxlength="30"></label>' +
     '<button class="btn primary" data-a="saveName">Namen speichern</button>' +
-    '<h3 style="margin:10px 0 0">Sicherung</h3>' +
-    '<p style="margin:0;color:var(--muted)">Alle Rezepte (mit Fotos) als Datei speichern oder wiederherstellen. Bitte ab und zu eine Sicherung machen.</p>' +
-    '<button class="btn" data-a="export">⬇️ Sicherung herunterladen</button>' +
-    '<span class="filebtn btn" style="text-align:center">⬆️ Sicherung einspielen<input type="file" accept=".json,application/json" id="importIn"></span>' +
-    '<h3 style="margin:10px 0 0">Startrezepte</h3>' +
+    '<h3>Sicherung</h3>' +
+    '<p>Alle Rezepte (mit Fotos) als Datei speichern oder wiederherstellen. Bitte ab und zu eine Sicherung machen.</p>' +
+    '<button class="btn" data-a="export">Sicherung herunterladen</button>' +
+    '<span class="filebtn btn" style="text-align:center">Sicherung einspielen<input type="file" accept=".json,application/json" id="importIn"></span>' +
+    '<h3>Bereich und Kategorien</h3>' +
+    '<p>Jetziger Bereich: ' + esc(dev().name) + '</p>' +
+    '<button class="btn" data-a="manage">Bereich und Kategorien bearbeiten</button>' +
+    '<button class="btn" data-a="addDevice">Neuen Bereich anlegen</button>' +
+    '<h3>Startrezepte</h3>' +
     '<button class="btn" data-a="restoreStart">Fehlende Startrezepte wieder hinzufügen</button>' +
-    '<h3 style="margin:10px 0 0">Als App installieren</h3>' +
-    '<p style="margin:0;color:var(--muted)">Am Handy im Browser-Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.</p>' +
-    (installEvt ? '<button class="btn" data-a="install">📲 Jetzt installieren</button>' : '') +
-    '<div class="note">💡 Alle Zeiten und Temperaturen in den Rezepten sind Richtwerte.</div></div></div>');
+    '<h3>Als App installieren</h3>' +
+    '<p>Am Handy im Browser-Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.</p>' +
+    (installEvt ? '<button class="btn" data-a="install">Jetzt installieren</button>' : '') +
+    '<div class="note">Alle Zeiten und Temperaturen in den Rezepten sind Richtwerte.</div></div></div>');
 }
 function doExport() {
   var blob = new Blob([JSON.stringify({ app: 'rezepte', version: 1, exported: new Date().toISOString(), state: state, photos: photos })], { type: 'application/json' });
@@ -343,7 +358,7 @@ var actions = {
     e.stopPropagation();
     var r = byId(el.dataset.id); if (!r) return;
     r.fav = !r.fav; save(); renderGrid();
-    var b = $('#detailFav'); if (b) b.textContent = r.fav ? '♥ Favorit' : '♡ Favorit';
+    var b = $('#detailFav'); if (b) b.outerHTML = favBtn(r);
   },
   del: function (el) {
     var r = byId(el.dataset.id);
@@ -355,7 +370,7 @@ var actions = {
   rmPhoto: function () {
     formPhoto.data = null; formPhoto.remove = true;
     var r = ui.view.id ? byId(ui.view.id) : null;
-    $('#prev').innerHTML = '<div class="ph" style="--c:' + (r ? catOf(r).color : '#C8553D') + '"><span>' + (r ? (r.emoji || catOf(r).emoji) : '📷') + '</span></div>';
+    $('#prev').innerHTML = r ? placeholder(catOf(r).color, r.title.charAt(0).toUpperCase()) : placeholder('#F3E7D6', 'Noch kein Foto', 'photo');
     $('#rmPhoto').hidden = true;
   },
   cook: function (el) { startCook(el.dataset.id); },

@@ -11,14 +11,14 @@ Reines HTML, CSS und JavaScript, kein Build-Schritt nötig.
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Grundgerüst der Seite |
-| `style.css` | Aussehen (warme Farben, große Schrift) |
+| `style.css` | Aussehen: warme Farben, große Schrift, Rahmen mit kleinen harten Schatten |
 | `app.js` | Funktionen: Tabs, Suche, Rezepte, Kochmodus, Sicherung |
 | `data.js` | Die mitgelieferten Startrezepte (eigene Texte) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | App-Funktion und Offline-Betrieb |
 
 ## Wichtig
 - Alle Daten liegen im Browser des jeweiligen Geräts. Handy und PC teilen sich die Rezepte nicht automatisch.
-- Mit Einstellungen (⚙️) → „Sicherung herunterladen“ lassen sich alle Rezepte samt Fotos als JSON-Datei sichern und wieder einspielen.
+- Mit „Menü“ → „Sicherung herunterladen“ lassen sich alle Rezepte samt Fotos als JSON-Datei sichern und wieder einspielen.
 - Alle Zeiten und Temperaturen sind Richtwerte.
 - Die Startrezepte sind eigene Texte und stammen nicht aus dem Buch „Ninja Combi 12-in-1 Multikocher“.
 
