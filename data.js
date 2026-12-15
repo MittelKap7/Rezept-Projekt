@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 4;
+const NINJA_DATA_VERSION = 5;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -568,6 +568,21 @@ START_RECIPES.push(
     '1 l Glühwein (gut gekühlt)|400 ml klarer Apfelsaft',
     'Glühwein am Vortag in den Kühlschrank stellen. Er muss ganz kalt sein.|Mit dem Apfelsaft mischen (etwa 7 % Alkohol).|In den Behälter füllen und Programm FROZEN COCKTAIL starten.|Zapfen. Der Weihnachtsmarkt-Hit im Eisformat. Nur für Erwachsene.')
 );
+
+/* Programm-Knöpfe beim Ninja Combi ohne das Wort „Combi“ (man ist ja schon beim Ninja Combi).
+   „Backen“ und „Combi Backen“ sind ein Knopf; welche Taste man am Gerät drückt, steht im Rezept
+   unter „So stellst du das Gerät ein“, und auf der Karte steht „Backen mit Dampf“. */
+(function () {
+  var names = { heiss: 'Heißluft', cm: 'Menüs', cc: 'Knusprig', saut: 'Anbraten' };
+  START_CATS.forEach(function (c) { if (names[c.id]) c.name = names[c.id]; });
+  for (var i = START_CATS.length - 1; i >= 0; i--) if (START_CATS[i].id === 'cb') START_CATS.splice(i, 1);
+  START_RECIPES.forEach(function (r) {
+    if (r.dev !== 'ninja') return;
+    if (r.cat === 'cb') { r.cat = 'backen'; r.fn = 'Backen mit Dampf'; return; }
+    var c = START_CATS.find(function (x) { return x.id === r.cat; });
+    if (c) r.fn = c.name;
+  });
+})();
 
 /* ========== Geräte und Allgemein-Kategorien ========== */
 // Gerätearten sind die Tabs oben. Darin stehen die Marken und Modelle.

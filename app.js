@@ -198,11 +198,24 @@ function linkUser(s, id) {
 function addMissingStart(s, all) {
   if (!all && (s.startVersion || 0) >= NINJA_DATA_VERSION) return 0;
   var D = defaultData(), n = 0;
-  if ((s.startVersion || 0) < 4) { // neue Namen: „Ninja Combi“, Gruppen wie „Kuchen, Brot & Gebäck“
+  if ((s.startVersion || 0) < 5) {
+    // Neue Namen: „Ninja Combi“, Gruppen wie „Kuchen, Brot & Gebäck“, Programme ohne „Combi“
     D.devices.forEach(function (d) { var x = s.devices.find(function (y) { return y.id === d.id; }); if (x) x.name = d.name; });
-    D.cats.forEach(function (c) { if (c.device !== 'gen') return; var x = s.cats.find(function (y) { return y.device === 'gen' && y.id === c.id; }); if (x) x.name = c.name; });
-    var gm = {}; D.recipes.forEach(function (r) { gm[r.id] = r.gen; });
-    s.recipes.forEach(function (r) { if (r.start && gm[r.id]) r.gen = gm[r.id]; });
+    s.cats = s.cats.filter(function (c) { return !(c.device === 'ninja' && c.id === 'cb'); });
+    D.cats.forEach(function (c) {
+      if (c.device !== 'gen' && c.device !== 'ninja') return;
+      var x = s.cats.find(function (y) { return y.device === c.device && y.id === c.id; });
+      if (x) { x.name = c.name; x.sort = c.sort; }
+    });
+    var dm = {}; D.recipes.forEach(function (r) { dm[r.id] = r; });
+    s.recipes.forEach(function (r) {
+      var d = r.start && dm[r.id];
+      if (d) { r.gen = d.gen; r.cat = d.cat; r.fn = d.fn; }
+      else if (r.device === 'ninja') {
+        if (r.cat === 'cb') { r.cat = 'backen'; r.fn = 'Backen mit Dampf'; }
+        else { var c = s.cats.find(function (y) { return y.device === 'ninja' && y.id === r.cat; }); if (c) r.fn = c.name; }
+      }
+    });
   }
   var add = function (list, key) {
     D[key].forEach(function (x) {
