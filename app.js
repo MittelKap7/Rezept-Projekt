@@ -481,7 +481,8 @@ function renderTabs() {
   if (!t) { m.hidden = true; m.innerHTML = ''; return; }
   var cd = curDev();
   // Unter jeder Geräte-Art: „Allgemein“ (alle Rezepte dieser Art) und die einzelnen Geräte.
-  m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Allgemein</button>' +
+  // „Alle Kombi“, „Alle Slush“ …: erstes Wort der Geräte-Art
+  m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Alle ' + esc(String(t.name).split(/[-\s]/)[0]) + '</button>' +
     devicesOfType(t.id).map(function (d) {
       return '<button class="model' + (cd && d.id === cd.id ? ' on' : '') + '" data-a="model" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
     }).join('');
@@ -554,7 +555,7 @@ function renderGrid() {
     var meta = [], dv = devById(r.device);
     if (r.time) meta.push(fmtTime(r.time));
     if (r.temp) meta.push(esc(r.temp));
-    if (d || t) { if (r.fn) meta.push(esc(r.fn)); } // im Gerät: das Programm
+    if (d || t) { if (dv) meta.push(esc(dv.name)); if (r.fn) meta.push(esc(r.fn)); } // im Gerät: Gerät und Programm
     else if (dv) meta.push(esc(dv.name));          // in „Allgemein“: das Gerät
     var on = !!F[r.id];
     return '<article class="card" data-a="open" data-id="' + esc(r.id) + '" tabindex="0" role="button">' +
