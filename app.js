@@ -198,6 +198,15 @@ function linkUser(s, id) {
 function addMissingStart(s, all) {
   if (!all && (s.startVersion || 0) >= NINJA_DATA_VERSION) return 0;
   var D = defaultData(), n = 0;
+  if ((s.startVersion || 0) < 6) { // „Combi“ überall mit C (Tab „Combi-Geräte“, „Combi-Pfanne“)
+    var fix = function (v) { return typeof v === 'string' ? v.replace(/Kombi/g, 'Combi') : v; };
+    s.types.forEach(function (t) { t.name = fix(t.name); });
+    s.cats.forEach(function (c) { if (Array.isArray(c.setup)) c.setup = c.setup.map(fix); else c.setup = fix(c.setup); });
+    s.recipes.forEach(function (r) {
+      ['title', 'fn'].forEach(function (k) { r[k] = fix(r[k]); });
+      ['ing', 'steps', 'setup'].forEach(function (k) { if (Array.isArray(r[k])) r[k] = r[k].map(fix); });
+    });
+  }
   if ((s.startVersion || 0) < 5) {
     // Neue Namen: „Ninja Combi“, Gruppen wie „Kuchen, Brot & Gebäck“, Programme ohne „Combi“
     D.devices.forEach(function (d) { var x = s.devices.find(function (y) { return y.id === d.id; }); if (x) x.name = d.name; });
@@ -499,7 +508,7 @@ function renderTabs() {
   if (!t) { m.hidden = true; m.innerHTML = ''; return; }
   var cd = curDev();
   // Unter jeder Geräte-Art: „Allgemein“ (alle Rezepte dieser Art) und die einzelnen Geräte.
-  // „Alle Kombi“, „Alle Slush“ …: erstes Wort der Geräte-Art
+  // „Alle Combi“, „Alle Slush“ …
   m.innerHTML = '<button class="model' + (cd ? '' : ' on') + '" data-a="model" data-id="all">Alle ' + esc(typeShort(t)) + '</button>' +
     devicesOfType(t.id).map(function (d) {
       return '<button class="model' + (cd && d.id === cd.id ? ' on' : '') + '" data-a="model" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>';
@@ -513,18 +522,36 @@ function scope() {
   if (t) return S.recipes.filter(function (r) { var x = devById(r.device); return x && x.type === t.id; });
   return S.recipes;
 }
+// Programm eines Rezepts. Beim einzelnen Gerät die Kennung, bei „Alle Combi“ usw. der Name,
+// damit gleich heißende Programme verschiedener Marken (z. B. „Grillen“) ein Knopf sind.
+function progOf(r) {
+  if (curDev()) return r.cat;
+  var c = catsOf(r.device).find(function (x) { return x.id === r.cat; });
+  return c ? c.name : '';
+}
+// Programm-Knöpfe der jetzigen Ansicht: [{id, name}]
+function progList() {
+  var d = curDev(), t = curType();
+  if (d) return catsOf(d.id).map(function (c) { return { id: c.id, name: c.name }; });
+  if (!t) return []; // im großen Tab „Allgemein“ keine Programme (jede Geräte-Art hat andere)
+  var seen = {}, out = [];
+  devicesOfType(t.id).forEach(function (dv) {
+    catsOf(dv.id).forEach(function (c) { if (!seen[c.name]) { seen[c.name] = 1; out.push({ id: c.name, name: c.name }); } });
+  });
+  return out;
+}
 function clearFilter() { ui.gens = []; ui.progs = []; ui.fav = false; }
 function isIn(list, v) { return list.indexOf(v) >= 0; }
 // Filter: innerhalb einer Reihe „oder“ (Fleisch oder Nudeln), zwischen den Reihen „und“.
 function passes(r, skip) {
   if (skip !== 'fav' && ui.fav && !favs()[r.id]) return false;
   if (skip !== 'gen' && ui.gens.length && !isIn(ui.gens, r.gen)) return false;
-  if (skip !== 'prog' && ui.progs.length && !isIn(ui.progs, r.cat)) return false;
+  if (skip !== 'prog' && ui.progs.length && !isIn(ui.progs, progOf(r))) return false;
   return true;
 }
 function renderChips() {
   var d = curDev(), list = scope(), F = favs();
-  var gens = catsOf('gen'), progs = d ? catsOf(d.id) : [];
+  var gens = catsOf('gen'), progs = progList();
   ui.gens = ui.gens.filter(function (id) { return gens.some(function (c) { return c.id === id; }); });
   ui.progs = ui.progs.filter(function (id) { return progs.some(function (c) { return c.id === id; }); });
   var chip = function (a, id, name, n, on) {
@@ -543,7 +570,7 @@ function renderChips() {
   if (progs.length) {
     var forProg = list.filter(function (r) { return passes(r, 'prog'); });
     h += '<div class="crow"><span class="clabel">Programm</span>' + progs.map(function (c) {
-      return chip('prog', c.id, c.name, forProg.filter(function (r) { return r.cat === c.id; }).length, isIn(ui.progs, c.id));
+      return chip('prog', c.id, c.name, forProg.filter(function (r) { return progOf(r) === c.id; }).length, isIn(ui.progs, c.id));
     }).join('') + '</div>';
   }
   $('#chips').innerHTML = h;

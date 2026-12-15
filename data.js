@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 5;
+const NINJA_DATA_VERSION = 6;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
@@ -26,18 +26,18 @@ const START_CATS = [
 
 // So wird der Ninja für jede Funktion eingestellt (Standard; einzelne Rezepte können das ergänzen).
 const NINJA_SETUP = {
-  heiss: 'SmartSwitch auf AIR FRY/COOKER stellen und HEISSLUFT-FRITTIEREN wählen.|Crisper-Gittereinsatz in die Kombi-Pfanne legen. Pfanne auf Ebene 1 (unten) einschieben.|Kein Wasser einfüllen. Tipp: 5 Minuten mehr einstellen, dann ist das Gerät vorgeheizt, bevor das Essen hineinkommt.',
-  cm: 'SmartSwitch auf COMBI COOKER stellen und COMBI MEALS wählen.|Kombi-Pfanne mit Reis oder Nudeln und Flüssigkeit auf Ebene 1 (unten). Backblech mit Fleisch oder Fisch und Gemüse auf Ebene 2 (oben).|Nicht vorheizen. Das Gerät baut erst Dampf auf, dann läuft die Zeit.',
-  cc: 'SmartSwitch auf COMBI COOKER stellen und COMBI CRISP wählen.|Wasser in die Kombi-Pfanne gießen (Menge steht bei den Zutaten), Crisper-Gittereinsatz hineinlegen. Pfanne auf Ebene 1.|Das Gerät baut erst Dampf auf, dann läuft die Zeit. Innen saftig, außen knusprig.',
-  cb: 'SmartSwitch auf COMBI COOKER stellen und COMBI BACKEN wählen (105 bis 210 °C).|Etwa 250 ml Wasser in die Kombi-Pfanne gießen, Crisper-Gittereinsatz hineinlegen und die Form daraufstellen. Pfanne auf Ebene 1.|Das Vorheizen (Dampf aufbauen) dauert etwa 20 Minuten. Erst danach läuft die Zeit.',
+  heiss: 'SmartSwitch auf AIR FRY/COOKER stellen und HEISSLUFT-FRITTIEREN wählen.|Crisper-Gittereinsatz in die Combi-Pfanne legen. Pfanne auf Ebene 1 (unten) einschieben.|Kein Wasser einfüllen. Tipp: 5 Minuten mehr einstellen, dann ist das Gerät vorgeheizt, bevor das Essen hineinkommt.',
+  cm: 'SmartSwitch auf COMBI COOKER stellen und COMBI MEALS wählen.|Combi-Pfanne mit Reis oder Nudeln und Flüssigkeit auf Ebene 1 (unten). Backblech mit Fleisch oder Fisch und Gemüse auf Ebene 2 (oben).|Nicht vorheizen. Das Gerät baut erst Dampf auf, dann läuft die Zeit.',
+  cc: 'SmartSwitch auf COMBI COOKER stellen und COMBI CRISP wählen.|Wasser in die Combi-Pfanne gießen (Menge steht bei den Zutaten), Crisper-Gittereinsatz hineinlegen. Pfanne auf Ebene 1.|Das Gerät baut erst Dampf auf, dann läuft die Zeit. Innen saftig, außen knusprig.',
+  cb: 'SmartSwitch auf COMBI COOKER stellen und COMBI BACKEN wählen (105 bis 210 °C).|Etwa 250 ml Wasser in die Combi-Pfanne gießen, Crisper-Gittereinsatz hineinlegen und die Form daraufstellen. Pfanne auf Ebene 1.|Das Vorheizen (Dampf aufbauen) dauert etwa 20 Minuten. Erst danach läuft die Zeit.',
   backen: 'SmartSwitch auf AIR FRY/COOKER stellen und BACKEN wählen (120 bis 210 °C).|Backblech mit Backpapier oder mit der Form darauf auf Ebene 1 (unten) einschieben.|Das Gerät heizt etwa 3 Minuten vor, dann läuft die Zeit.',
   grill: 'SmartSwitch auf AIR FRY/COOKER stellen und GRILLEN wählen.|Essen auf das Backblech legen und auf Ebene 2 (oben) einschieben, nah an der Hitze.|Grillen geht höchstens 30 Minuten. Nach der Hälfte der Zeit wenden.',
-  dampf: 'SmartSwitch auf COMBI COOKER stellen und DÄMPFEN wählen.|Etwa 500 ml Wasser in die Kombi-Pfanne gießen, Crisper-Gittereinsatz hineinlegen, Essen auf das Gitter. Pfanne auf Ebene 1.|Das Gerät bringt das Wasser erst zum Kochen, dann läuft die Zeit.',
-  rp: 'SmartSwitch auf COMBI COOKER stellen und REIS/PASTA wählen. Mit den Pfeilen zwischen Reis und Pasta umschalten.|Alles kommt direkt in die Kombi-Pfanne, ohne Gittereinsatz. Pfanne auf Ebene 1.|Nach dem Garen hält das Gerät warm.',
-  saut: 'SmartSwitch auf AIR FRY/COOKER stellen und ANBRATEN/SAUTIEREN wählen.|Kombi-Pfanne ohne Gittereinsatz auf Ebene 1. Die Tür bleibt dabei offen.|Stufe 5 (Hi) zum Anbraten, Stufe 2 bis 3 zum Köcheln. Nur Holz- oder Silikonlöffel benutzen, kein Metall.',
-  slow: 'Zuerst ANBRATEN/SAUTIEREN (Tür offen) zum Anbraten, wenn das Rezept es sagt.|Dann SLOW COOKING wählen. Nur die Kombi-Pfanne ohne Gittereinsatz, Pfanne auf Ebene 1, Tür zu.|LO: 6 bis 12 Stunden, HI: 4 bis 12 Stunden. Danach hält das Gerät automatisch warm.',
-  tg: 'Funktion TEIGGARE wählen (20 bis 35 °C).|Crisper-Gittereinsatz in die Kombi-Pfanne legen, die Schüssel mit dem Teig daraufstellen. Pfanne auf Ebene 1, Tür zu.|Danach Pfanne und Gitter herausnehmen und zum Backen BACKEN wählen.',
-  aufw: 'Funktion AUFWÄRMEN wählen.|Crisper-Gittereinsatz in die Kombi-Pfanne legen und das Essen darauf verteilen. Pfanne auf Ebene 1.|Zwischendurch nachsehen, bis alles heiß ist.'
+  dampf: 'SmartSwitch auf COMBI COOKER stellen und DÄMPFEN wählen.|Etwa 500 ml Wasser in die Combi-Pfanne gießen, Crisper-Gittereinsatz hineinlegen, Essen auf das Gitter. Pfanne auf Ebene 1.|Das Gerät bringt das Wasser erst zum Kochen, dann läuft die Zeit.',
+  rp: 'SmartSwitch auf COMBI COOKER stellen und REIS/PASTA wählen. Mit den Pfeilen zwischen Reis und Pasta umschalten.|Alles kommt direkt in die Combi-Pfanne, ohne Gittereinsatz. Pfanne auf Ebene 1.|Nach dem Garen hält das Gerät warm.',
+  saut: 'SmartSwitch auf AIR FRY/COOKER stellen und ANBRATEN/SAUTIEREN wählen.|Combi-Pfanne ohne Gittereinsatz auf Ebene 1. Die Tür bleibt dabei offen.|Stufe 5 (Hi) zum Anbraten, Stufe 2 bis 3 zum Köcheln. Nur Holz- oder Silikonlöffel benutzen, kein Metall.',
+  slow: 'Zuerst ANBRATEN/SAUTIEREN (Tür offen) zum Anbraten, wenn das Rezept es sagt.|Dann SLOW COOKING wählen. Nur die Combi-Pfanne ohne Gittereinsatz, Pfanne auf Ebene 1, Tür zu.|LO: 6 bis 12 Stunden, HI: 4 bis 12 Stunden. Danach hält das Gerät automatisch warm.',
+  tg: 'Funktion TEIGGARE wählen (20 bis 35 °C).|Crisper-Gittereinsatz in die Combi-Pfanne legen, die Schüssel mit dem Teig daraufstellen. Pfanne auf Ebene 1, Tür zu.|Danach Pfanne und Gitter herausnehmen und zum Backen BACKEN wählen.',
+  aufw: 'Funktion AUFWÄRMEN wählen.|Crisper-Gittereinsatz in die Combi-Pfanne legen und das Essen darauf verteilen. Pfanne auf Ebene 1.|Zwischendurch nachsehen, bis alles heiß ist.'
 };
 
 // R(id, Kategorie, Titel, Minuten, Temperatur, Portionen, "Zutat|Zutat", "Schritt|Schritt", "Extra-Hinweis zur Einstellung")
@@ -172,39 +172,39 @@ const START_RECIPES = [
   /* ========== Combi Meals (3 Teile auf einmal) ========== */
   R('k17','cm','Curry-Hähnchen mit Reis und Paprika',20,'200 °C',3,
     'Unten: 200 g Basmatireis|Unten: 400 ml Hühnerbrühe|Oben: 400 g Hähnchenbrust|Oben: 1 rote Paprika|Oben: 1 Zwiebel|1 EL Öl|1 TL Currypulver|Salz und Pfeffer',
-    'Reis abspülen und mit der Brühe in die Kombi-Pfanne geben.|Hähnchen würfeln, Paprika und Zwiebel in Streifen schneiden. Mit Öl, Curry, Salz und Pfeffer mischen und auf dem Backblech verteilen.|Pfanne auf Ebene 1, Blech auf Ebene 2 einschieben.|COMBI MEALS bei 200 °C 18 bis 20 Minuten.|Reis mit einer Gabel auflockern und alles zusammen servieren.'),
+    'Reis abspülen und mit der Brühe in die Combi-Pfanne geben.|Hähnchen würfeln, Paprika und Zwiebel in Streifen schneiden. Mit Öl, Curry, Salz und Pfeffer mischen und auf dem Backblech verteilen.|Pfanne auf Ebene 1, Blech auf Ebene 2 einschieben.|COMBI MEALS bei 200 °C 18 bis 20 Minuten.|Reis mit einer Gabel auflockern und alles zusammen servieren.'),
   R('cm01','cm','Lachs mit Zitronenreis und Brokkoli',20,'200 °C',2,
     'Unten: 150 g Basmatireis|Unten: 300 ml Gemüsebrühe|Unten: Schale von 1/2 Bio-Zitrone|Oben: 2 Lachsfilets|Oben: 1 kleiner Brokkoli|1 EL Olivenöl|Salz, Pfeffer, Dill',
-    'Reis abspülen und mit Brühe und Zitronenschale in die Kombi-Pfanne geben.|Brokkoli in Röschen teilen, mit Öl und Salz mischen und auf das Backblech legen. Lachs würzen und dazulegen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 200 °C 16 bis 18 Minuten.|Mit Dill und einem Spritzer Zitrone servieren.'),
+    'Reis abspülen und mit Brühe und Zitronenschale in die Combi-Pfanne geben.|Brokkoli in Röschen teilen, mit Öl und Salz mischen und auf das Backblech legen. Lachs würzen und dazulegen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 200 °C 16 bis 18 Minuten.|Mit Dill und einem Spritzer Zitrone servieren.'),
   R('cm02','cm','Würstchen mit Kartoffelwürfeln und Möhren',25,'200 °C',3,
     'Unten: 600 g festkochende Kartoffeln|Unten: 250 ml Wasser|Unten: 1/2 TL Salz|Oben: 6 Bratwürste|Oben: 3 Möhren|1 EL Öl|1 TL Paprikapulver',
-    'Kartoffeln in kleine Würfel (ca. 2 cm) schneiden und mit Wasser und Salz in die Kombi-Pfanne geben.|Möhren in Stifte schneiden, mit Öl und Paprika mischen und mit den Würstchen auf das Backblech legen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 200 °C 22 bis 25 Minuten. Würstchen nach 15 Minuten einmal wenden.|Kartoffeln abgießen, falls noch Wasser übrig ist.'),
+    'Kartoffeln in kleine Würfel (ca. 2 cm) schneiden und mit Wasser und Salz in die Combi-Pfanne geben.|Möhren in Stifte schneiden, mit Öl und Paprika mischen und mit den Würstchen auf das Backblech legen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 200 °C 22 bis 25 Minuten. Würstchen nach 15 Minuten einmal wenden.|Kartoffeln abgießen, falls noch Wasser übrig ist.'),
   R('cm03','cm','Hackbällchen mit Tomaten-Nudeln',20,'190 °C',4,
     'Unten: 250 g kurze Nudeln (z. B. Orzo oder Penne)|Unten: 400 g passierte Tomaten|Unten: 350 ml Gemüsebrühe|Oben: 400 g Rinderhack|Oben: 1 Ei|Oben: 2 EL Paniermehl|Oben: 1 Zucchini|Salz, Pfeffer, Oregano|Parmesan zum Servieren',
-    'Nudeln, Tomaten, Brühe, Salz und Oregano in der Kombi-Pfanne verrühren.|Hack mit Ei, Paniermehl, Salz und Pfeffer verkneten und kleine Bällchen formen. Mit Zucchinischeiben auf das Backblech legen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 190 °C 18 bis 20 Minuten.|Nudeln umrühren, Bällchen daraufsetzen und mit Parmesan servieren.'),
+    'Nudeln, Tomaten, Brühe, Salz und Oregano in der Combi-Pfanne verrühren.|Hack mit Ei, Paniermehl, Salz und Pfeffer verkneten und kleine Bällchen formen. Mit Zucchinischeiben auf das Backblech legen.|Pfanne auf Ebene 1, Blech auf Ebene 2.|COMBI MEALS bei 190 °C 18 bis 20 Minuten.|Nudeln umrühren, Bällchen daraufsetzen und mit Parmesan servieren.'),
 
   /* ========== Combi Crisp (innen saftig, außen knusprig) ========== */
   R('wn05','cc','Knuspriges Brathähnchen',45,'200 °C',3,
     '1 kleines Hähnchen (ca. 1,2 kg)|250 ml Wasser für die Pfanne|2 EL Öl|2 TL Paprikapulver|1 TL Salz|1/2 TL Pfeffer|1 Zitrone|Thymian',
-    'Hähnchen innen und außen trocken tupfen, mit Öl und Gewürzen einreiben.|Zitrone und Thymian in den Bauchraum geben.|Wasser in die Kombi-Pfanne gießen, Gitter einlegen und das Hähnchen mit der Brust nach oben daraufsetzen.|COMBI CRISP bei 200 °C 40 bis 45 Minuten.|Fertig bei klarem Saft an der Keule (ca. 75 °C Kerntemperatur). 10 Minuten ruhen lassen.'),
+    'Hähnchen innen und außen trocken tupfen, mit Öl und Gewürzen einreiben.|Zitrone und Thymian in den Bauchraum geben.|Wasser in die Combi-Pfanne gießen, Gitter einlegen und das Hähnchen mit der Brust nach oben daraufsetzen.|COMBI CRISP bei 200 °C 40 bis 45 Minuten.|Fertig bei klarem Saft an der Keule (ca. 75 °C Kerntemperatur). 10 Minuten ruhen lassen.'),
   R('wn09','cc','Knusprige Entenkeulen',40,'190 °C',2,
     '2 Entenkeulen|250 ml Wasser für die Pfanne|1 TL Salz|1/2 TL Pfeffer|1 TL Majoran|1 Apfel|1 Orange',
-    'Entenkeulen trocken tupfen, die Haut mehrfach einstechen und mit Salz, Pfeffer und Majoran einreiben.|Apfel und Orange in Stücke schneiden und ins Wasser in der Kombi-Pfanne legen (das gibt Aroma für die Soße).|Gitter einlegen, Keulen mit der Haut nach oben daraufsetzen.|COMBI CRISP bei 190 °C 40 Minuten.|Den Saft aus der Pfanne als Soße benutzen.'),
+    'Entenkeulen trocken tupfen, die Haut mehrfach einstechen und mit Salz, Pfeffer und Majoran einreiben.|Apfel und Orange in Stücke schneiden und ins Wasser in der Combi-Pfanne legen (das gibt Aroma für die Soße).|Gitter einlegen, Keulen mit der Haut nach oben daraufsetzen.|COMBI CRISP bei 190 °C 40 Minuten.|Den Saft aus der Pfanne als Soße benutzen.'),
   R('h22','cc','Zarte Spareribs',40,'180 °C',3,
     '1 kg Schweinerippchen|250 ml Wasser für die Pfanne|2 TL Paprikapulver|1 TL Zucker|1 TL Salz|1/2 TL Pfeffer|3 EL BBQ-Sauce',
-    'Auf der Rückseite die dünne Haut ablösen.|Mit Paprika, Zucker, Salz und Pfeffer einreiben und in Stücke teilen, die in die Pfanne passen.|Wasser in die Kombi-Pfanne, Gitter einlegen, Rippchen darauf.|COMBI CRISP bei 180 °C 35 Minuten.|Mit BBQ-Sauce bestreichen und mit HEISSLUFT-FRITTIEREN bei 200 °C noch 5 Minuten glasieren.'),
+    'Auf der Rückseite die dünne Haut ablösen.|Mit Paprika, Zucker, Salz und Pfeffer einreiben und in Stücke teilen, die in die Pfanne passen.|Wasser in die Combi-Pfanne, Gitter einlegen, Rippchen darauf.|COMBI CRISP bei 180 °C 35 Minuten.|Mit BBQ-Sauce bestreichen und mit HEISSLUFT-FRITTIEREN bei 200 °C noch 5 Minuten glasieren.'),
   R('b20','cc','Hähnchenschenkel mit Kartoffeln',35,'200 °C',3,
     '4 Hähnchenschenkel|600 g kleine Kartoffeln|250 ml Wasser für die Pfanne|2 EL Öl|1 TL Paprikapulver|Salz|1 Zweig Rosmarin',
-    'Kartoffeln halbieren und mit Öl, Salz und Rosmarin mischen.|Schenkel mit Paprika und Salz einreiben.|Wasser in die Kombi-Pfanne, Gitter einlegen. Kartoffeln darauf verteilen, Schenkel obenauf legen.|COMBI CRISP bei 200 °C 30 bis 35 Minuten.'),
+    'Kartoffeln halbieren und mit Öl, Salz und Rosmarin mischen.|Schenkel mit Paprika und Salz einreiben.|Wasser in die Combi-Pfanne, Gitter einlegen. Kartoffeln darauf verteilen, Schenkel obenauf legen.|COMBI CRISP bei 200 °C 30 bis 35 Minuten.'),
   R('bs01','cc','Ofenkartoffeln mit Kräutern',25,'210 °C',4,
     '800 g kleine Kartoffeln|120 ml Wasser für die Pfanne|3 EL Öl|1 TL Salz|1 Zweig Rosmarin|2 Knoblauchzehen',
-    'Kartoffeln waschen und halbieren.|Mit Öl, Salz, Rosmarin und angedrücktem Knoblauch mischen.|Wasser in die Kombi-Pfanne, Gitter einlegen, Kartoffeln mit der Schnittfläche nach oben darauf.|COMBI CRISP bei 210 °C 22 bis 25 Minuten.'),
+    'Kartoffeln waschen und halbieren.|Mit Öl, Salz, Rosmarin und angedrücktem Knoblauch mischen.|Wasser in die Combi-Pfanne, Gitter einlegen, Kartoffeln mit der Schnittfläche nach oben darauf.|COMBI CRISP bei 210 °C 22 bis 25 Minuten.'),
   R('bs08','cc','Ofenkartoffel mit Kräuterquark',40,'200 °C',2,
     '2 große Kartoffeln|120 ml Wasser für die Pfanne|1 EL Öl|Salz|250 g Quark|1 EL Schnittlauch|1 TL Zitronensaft',
-    'Kartoffeln waschen, mehrmals mit einer Gabel einstechen und mit Öl und Salz einreiben.|Wasser in die Kombi-Pfanne, Gitter einlegen, Kartoffeln darauf.|COMBI CRISP bei 200 °C 35 bis 40 Minuten, bis sie weich sind.|Quark mit Schnittlauch, Zitronensaft und Salz verrühren, Kartoffeln einschneiden und füllen.'),
+    'Kartoffeln waschen, mehrmals mit einer Gabel einstechen und mit Öl und Salz einreiben.|Wasser in die Combi-Pfanne, Gitter einlegen, Kartoffeln darauf.|COMBI CRISP bei 200 °C 35 bis 40 Minuten, bis sie weich sind.|Quark mit Schnittlauch, Zitronensaft und Salz verrühren, Kartoffeln einschneiden und füllen.'),
   R('cc01','cc','Krustenbraten-Würfel vom Schweinebauch',40,'200 °C',4,
     '800 g Schweinebauch mit Schwarte|250 ml Wasser für die Pfanne|1 TL Salz|1 TL Kümmel|1/2 TL Pfeffer',
-    'Schwarte mit einem scharfen Messer im Abstand von 1 cm einschneiden. Fleisch in Würfel von etwa 4 cm schneiden.|Mit Salz, Kümmel und Pfeffer einreiben, Schwarte gut salzen.|Wasser in die Kombi-Pfanne, Gitter einlegen, Würfel mit der Schwarte nach oben darauf.|COMBI CRISP bei 200 °C 40 Minuten, bis die Schwarte aufpoppt.'),
+    'Schwarte mit einem scharfen Messer im Abstand von 1 cm einschneiden. Fleisch in Würfel von etwa 4 cm schneiden.|Mit Salz, Kümmel und Pfeffer einreiben, Schwarte gut salzen.|Wasser in die Combi-Pfanne, Gitter einlegen, Würfel mit der Schwarte nach oben darauf.|COMBI CRISP bei 200 °C 40 Minuten, bis die Schwarte aufpoppt.'),
 
   /* ========== Combi Backen (mit Dampf: saftig) ========== */
   R('b02','cb','Zitronen-Rührkuchen',40,'160 °C',8,
@@ -227,13 +227,13 @@ const START_RECIPES = [
     'Kartoffeln schälen und in dünne Scheiben hobeln.|Sahne und Milch mit Knoblauch, Salz, Pfeffer und Muskat verrühren.|Kartoffeln in eine gefettete, ofenfeste Form schichten, die auf das Gitter passt, und die Sahne darübergießen.|Mit Käse bestreuen.|COMBI BACKEN bei 180 °C 35 bis 40 Minuten, bis die Kartoffeln weich und die Oberfläche goldbraun ist.'),
   R('b04','cb','Klassische Lasagne',40,'180 °C',4,
     '250 g Hackfleisch|1 Zwiebel|500 ml passierte Tomaten|9 Lasagneplatten|400 ml Béchamelsauce|100 g geriebener Käse|Salz, Pfeffer, Oregano',
-    'Sauce vorher in der Kombi-Pfanne mit ANBRATEN/SAUTIEREN machen: Zwiebel und Hack auf Stufe 5 anbraten, Tomaten und Gewürze zugeben und auf Stufe 3 10 Minuten köcheln. In eine Schüssel umfüllen, Pfanne ausspülen.|Abwechselnd Sauce, Platten und Béchamel in eine Auflaufform schichten, die auf das Gitter passt.|Mit Käse bestreuen.|COMBI BACKEN bei 180 °C 35 bis 40 Minuten. Durch den Dampf werden die Platten schön weich.'),
+    'Sauce vorher in der Combi-Pfanne mit ANBRATEN/SAUTIEREN machen: Zwiebel und Hack auf Stufe 5 anbraten, Tomaten und Gewürze zugeben und auf Stufe 3 10 Minuten köcheln. In eine Schüssel umfüllen, Pfanne ausspülen.|Abwechselnd Sauce, Platten und Béchamel in eine Auflaufform schichten, die auf das Gitter passt.|Mit Käse bestreuen.|COMBI BACKEN bei 180 °C 35 bis 40 Minuten. Durch den Dampf werden die Platten schön weich.'),
   R('b17','cb','Saftiger Hackbraten',40,'180 °C',4,
     '500 g Hackfleisch|1 eingeweichtes Brötchen|1 Ei|1 Zwiebel|1 EL Senf|1 EL Tomatenmark|Salz, Pfeffer, Paprikapulver',
     'Alle Zutaten gut verkneten.|Zu einem Laib formen und in eine kleine Form oder auf Backpapier auf das Gitter legen.|COMBI BACKEN bei 180 °C 35 bis 40 Minuten. Der Dampf hält ihn saftig.|10 Minuten ruhen lassen und in Scheiben schneiden.'),
   R('b18','cb','Schweinebraten mit Kruste',75,'180 °C',4,
     '1 kg Schweinebraten mit Schwarte|1 TL Salz|1 TL Kümmel|1/2 TL Pfeffer|1 Zwiebel|300 ml Brühe statt Wasser für die Pfanne',
-    'Schwarte kreuzweise einschneiden und mit Salz, Kümmel und Pfeffer einreiben.|Brühe und Zwiebelstücke in die Kombi-Pfanne geben, Gitter einlegen, Braten mit der Schwarte nach oben darauf.|COMBI BACKEN bei 180 °C 65 Minuten.|Für die Kruste HEISSLUFT-FRITTIEREN bei 220 °C 10 Minuten, bis die Schwarte knusprig ist.|15 Minuten ruhen lassen. Die Brühe aus der Pfanne ist die Soße.'),
+    'Schwarte kreuzweise einschneiden und mit Salz, Kümmel und Pfeffer einreiben.|Brühe und Zwiebelstücke in die Combi-Pfanne geben, Gitter einlegen, Braten mit der Schwarte nach oben darauf.|COMBI BACKEN bei 180 °C 65 Minuten.|Für die Kruste HEISSLUFT-FRITTIEREN bei 220 °C 10 Minuten, bis die Schwarte knusprig ist.|15 Minuten ruhen lassen. Die Brühe aus der Pfanne ist die Soße.'),
 
   /* ========== Backen ========== */
   R('b01','backen','Schoko-Muffins',22,'170 °C',6,
@@ -244,7 +244,7 @@ const START_RECIPES = [
     'Teig auf Backpapier in Größe des Backblechs ausrollen.|Mit Tomaten bestreichen, würzen und mit Mozzarella belegen.|Mit dem Backpapier auf das Backblech ziehen.|BACKEN bei 210 °C 12 bis 14 Minuten.|Mit Basilikum und Olivenöl servieren.'),
   R('b06','backen','Lauch-Quiche',40,'180 °C',6,
     '1 Rolle Mürbeteig|2 Stangen Lauch|100 g Schinkenwürfel|200 ml Sahne|3 Eier|100 g geriebener Käse|Salz und Muskat',
-    'Lauch in Ringe schneiden und in der Kombi-Pfanne mit ANBRATEN/SAUTIEREN auf Stufe 4 kurz dünsten. Pfanne herausnehmen.|Teig in eine Quicheform (ca. 22 cm) legen und mit einer Gabel einstechen.|Lauch und Schinken darauf verteilen. Sahne, Eier, Käse und Gewürze verquirlen und darübergießen.|Form auf das Backblech stellen. BACKEN bei 180 °C 35 bis 40 Minuten.'),
+    'Lauch in Ringe schneiden und in der Combi-Pfanne mit ANBRATEN/SAUTIEREN auf Stufe 4 kurz dünsten. Pfanne herausnehmen.|Teig in eine Quicheform (ca. 22 cm) legen und mit einer Gabel einstechen.|Lauch und Schinken darauf verteilen. Sahne, Eier, Käse und Gewürze verquirlen und darübergießen.|Form auf das Backblech stellen. BACKEN bei 180 °C 35 bis 40 Minuten.'),
   R('b11','backen','Flammkuchen',12,'210 °C',2,
     '1 Rolle Flammkuchenteig|150 g Schmand|100 g Speckwürfel|1 Zwiebel|Salz, Pfeffer, Muskat',
     'Teig auf Backblech-Größe zuschneiden (Rest für einen zweiten Durchgang).|Schmand würzen und auf den Teig streichen.|Zwiebelringe und Speck darauf verteilen.|BACKEN bei 210 °C 10 bis 12 Minuten, bis die Ränder knusprig sind.'),
@@ -259,7 +259,7 @@ const START_RECIPES = [
     'Brokkoli vorher mit DÄMPFEN 3 Minuten vorgaren.|Hähnchen würfeln und mit Brokkoli in eine Auflaufform geben.|Sahne mit Knoblauch, Salz und Pfeffer verrühren und darübergießen. Mit Käse bestreuen.|Form auf das Backblech stellen. BACKEN bei 190 °C 30 bis 35 Minuten.'),
   R('b16','backen','Gefüllte Paprika',35,'190 °C',4,
     '4 Paprika|300 g Hackfleisch|100 g gekochter Reis|1 Zwiebel|150 g Tomatensauce|50 g geriebener Käse|Salz und Pfeffer',
-    'Deckel der Paprika abschneiden und die Kerne entfernen.|Hack mit Zwiebel in der Kombi-Pfanne mit ANBRATEN/SAUTIEREN Stufe 5 anbraten, Reis und die Hälfte der Sauce untermischen. Pfanne herausnehmen.|Paprika füllen, in eine Auflaufform stellen, restliche Sauce darum verteilen und Käse darüberstreuen.|Form auf das Backblech. BACKEN bei 190 °C 30 bis 35 Minuten.'),
+    'Deckel der Paprika abschneiden und die Kerne entfernen.|Hack mit Zwiebel in der Combi-Pfanne mit ANBRATEN/SAUTIEREN Stufe 5 anbraten, Reis und die Hälfte der Sauce untermischen. Pfanne herausnehmen.|Paprika füllen, in eine Auflaufform stellen, restliche Sauce darum verteilen und Käse darüberstreuen.|Form auf das Backblech. BACKEN bei 190 °C 30 bis 35 Minuten.'),
   R('b19','backen','Lachs-Spinat-Auflauf',30,'190 °C',3,
     '300 g Lachsfilet|300 g Blattspinat (TK, aufgetaut und ausgedrückt)|200 ml Sahne|100 g geriebener Käse|1 Knoblauchzehe|Salz und Pfeffer',
     'Spinat mit Knoblauch, Salz und Pfeffer in eine Auflaufform geben.|Lachs in Stücke schneiden und darauflegen.|Sahne darübergießen und mit Käse bestreuen.|Form auf das Backblech. BACKEN bei 190 °C 25 bis 30 Minuten.'),
@@ -380,7 +380,7 @@ const START_RECIPES = [
     'Hähnchen mit Sojasauce, Ingwer, Knoblauch und Sesamöl 15 Minuten marinieren.|Auf Backpapier auf das Gitter legen.|DÄMPFEN 18 bis 20 Minuten, bis es durchgegart ist.|In Scheiben schneiden und mit Frühlingszwiebelringen bestreuen.'),
   R('wn08','dampf','Glasierte Möhren',12,'',4,
     '500 g Möhren|1 EL Butter|1 EL Honig|Salz|1 EL Petersilie',
-    'Möhren schälen und in Scheiben schneiden.|Auf das Gitter legen und 8 bis 10 Minuten DÄMPFEN.|Gitter herausnehmen, Wasser ausgießen. Butter und Honig in der Kombi-Pfanne mit ANBRATEN/SAUTIEREN Stufe 3 schmelzen, Möhren 2 Minuten darin schwenken.|Mit Salz und Petersilie servieren.'),
+    'Möhren schälen und in Scheiben schneiden.|Auf das Gitter legen und 8 bis 10 Minuten DÄMPFEN.|Gitter herausnehmen, Wasser ausgießen. Butter und Honig in der Combi-Pfanne mit ANBRATEN/SAUTIEREN Stufe 3 schmelzen, Möhren 2 Minuten darin schwenken.|Mit Salz und Petersilie servieren.'),
   R('bs02','dampf','Kartoffelpüree',22,'',4,
     '800 g mehligkochende Kartoffeln|200 ml Milch|40 g Butter|Salz|1 Prise Muskat',
     'Kartoffeln schälen, in gleich große Würfel schneiden und auf das Gitter legen.|DÄMPFEN 18 bis 22 Minuten, bis sie ganz weich sind.|In eine Schüssel geben und kurz ausdampfen lassen.|Mit warmer Milch und Butter stampfen, mit Salz und Muskat abschmecken.'),
@@ -388,7 +388,7 @@ const START_RECIPES = [
   /* ========== Reis/Pasta ========== */
   R('k01','rp','Lockerer Basmatireis',15,'',3,
     '250 g Basmatireis|375 ml Wasser|1 Prise Salz|1 TL Butter',
-    'Reis in einem Sieb kalt abspülen, bis das Wasser klar ist.|Mit Wasser, Salz und Butter in die Kombi-Pfanne geben und glatt streichen.|REIS/PASTA, Einstellung REIS, starten.|Nach dem Ende 5 Minuten im Warmhalten ruhen lassen und mit einer Gabel auflockern.'),
+    'Reis in einem Sieb kalt abspülen, bis das Wasser klar ist.|Mit Wasser, Salz und Butter in die Combi-Pfanne geben und glatt streichen.|REIS/PASTA, Einstellung REIS, starten.|Nach dem Ende 5 Minuten im Warmhalten ruhen lassen und mit einer Gabel auflockern.'),
   R('k02','rp','Spaghetti in Tomatensauce aus einer Pfanne',20,'',4,
     '400 g Spaghetti (halbiert)|500 g passierte Tomaten|700 ml Wasser|1 Zwiebel|2 Knoblauchzehen|1 EL Olivenöl|1 TL Zucker|Salz, Pfeffer, Basilikum|Parmesan',
     'Zwiebel und Knoblauch würfeln und mit ANBRATEN/SAUTIEREN Stufe 4 im Öl 3 Minuten dünsten (Tür offen).|Tomaten, Wasser, Zucker und Gewürze zugeben, Spaghetti hineinlegen, sodass sie bedeckt sind.|Tür schließen, REIS/PASTA, Einstellung PASTA, starten.|Einmal umrühren, abschmecken und mit Basilikum und Parmesan servieren.'),
@@ -420,7 +420,7 @@ const START_RECIPES = [
     'Kürbis entkernen und würfeln (die Schale darf dranbleiben).|Zwiebel auf Stufe 5 anbraten, Kürbis kurz mitbraten, mit Brühe aufgießen.|Auf Stufe 3 etwa 15 Minuten weich köcheln.|Pfanne herausnehmen, mit einem Stabmixer pürieren (Pfanne nicht zerkratzen), Kokosmilch einrühren, abschmecken.'),
   R('k12','saut','Cremiger Milchreis',30,'Stufe 2',3,
     '200 g Milchreis|800 ml Milch|2 EL Zucker|1 Prise Salz|Zimt und Zucker zum Servieren',
-    'Milch, Reis, Zucker und Salz in die Kombi-Pfanne geben.|Auf Stufe 4 unter Rühren aufkochen lassen.|Auf Stufe 2 schalten und etwa 25 bis 30 Minuten garen. Oft umrühren, damit nichts ansetzt.|Mit Zimt und Zucker servieren.'),
+    'Milch, Reis, Zucker und Salz in die Combi-Pfanne geben.|Auf Stufe 4 unter Rühren aufkochen lassen.|Auf Stufe 2 schalten und etwa 25 bis 30 Minuten garen. Oft umrühren, damit nichts ansetzt.|Mit Zimt und Zucker servieren.'),
   R('k13','saut','Rotes Linsen-Dal',22,'Stufe 5 / 3',3,
     '200 g rote Linsen|1 Zwiebel|2 Knoblauchzehen|1 TL Curry|1 TL Kurkuma|400 ml Kokosmilch|300 ml Wasser|Salz',
     'Zwiebel und Knoblauch auf Stufe 5 anbraten, Gewürze kurz mitrösten.|Linsen, Kokosmilch und Wasser zugeben.|Auf Stufe 3 etwa 15 bis 20 Minuten köcheln, bis die Linsen zerfallen. Ab und zu umrühren.|Mit Salz abschmecken und mit Reis oder Fladenbrot servieren.'),
@@ -438,10 +438,10 @@ const START_RECIPES = [
     'Zwiebel und Knoblauch auf Stufe 5 anbraten.|Tomaten, Brühe und Zucker zugeben und auf Stufe 3 15 Minuten köcheln.|Pürieren, Sahne einrühren und abschmecken.|Mit Basilikum servieren.'),
   R('fr08','saut','Porridge mit Apfel',8,'Stufe 3',2,
     '80 g Haferflocken|300 ml Milch|1 Apfel|1 TL Zimt|1 EL Honig',
-    'Apfel raspeln.|Haferflocken, Milch und Apfel in die Kombi-Pfanne geben.|Auf Stufe 3 unter Rühren 6 bis 8 Minuten köcheln, bis es cremig ist.|Mit Zimt und Honig servieren.'),
+    'Apfel raspeln.|Haferflocken, Milch und Apfel in die Combi-Pfanne geben.|Auf Stufe 3 unter Rühren 6 bis 8 Minuten köcheln, bis es cremig ist.|Mit Zimt und Honig servieren.'),
   R('bs09','saut','Lockerer Couscous',8,'Stufe 5',3,
     '200 g Couscous|250 ml Brühe|1 EL Olivenöl|1/2 Zitrone|1 EL Petersilie',
-    'Brühe und Öl in der Kombi-Pfanne auf Stufe 5 aufkochen.|Gerät ausschalten, Couscous einrühren und bei geschlossener Tür 5 Minuten quellen lassen.|Mit einer Gabel auflockern, mit Zitronensaft und Petersilie abschmecken.'),
+    'Brühe und Öl in der Combi-Pfanne auf Stufe 5 aufkochen.|Gerät ausschalten, Couscous einrühren und bei geschlossener Tür 5 Minuten quellen lassen.|Mit einer Gabel auflockern, mit Zitronensaft und Petersilie abschmecken.'),
 
   /* ========== Slow Cooking ========== */
   R('k03','slow','Chili con Carne',240,'HI',4,
@@ -452,10 +452,10 @@ const START_RECIPES = [
     'Fleisch in 2 Portionen mit ANBRATEN/SAUTIEREN Stufe 5 scharf anbraten und herausnehmen.|Zwiebeln anbraten, Tomatenmark und Paprikapulver kurz mitrösten.|Fleisch, Brühe, Paprikawürfel und Gewürze zugeben.|Tür schließen, SLOW COOKING auf LO, 7 Stunden.|Abschmecken. Das Fleisch ist dann butterzart.'),
   R('k16','slow','Hühnersuppe',240,'HI',4,
     '4 Hähnchenschenkel|2 Möhren|1 Zwiebel|100 g Knollensellerie|1,5 l Wasser|2 TL Salz|100 g Suppennudeln',
-    'Schenkel, grob geschnittenes Gemüse, Wasser und Salz in die Kombi-Pfanne geben.|SLOW COOKING auf HI, 4 Stunden.|Fleisch herausnehmen, von den Knochen lösen und zurückgeben.|Nudeln mit ANBRATEN/SAUTIEREN Stufe 4 (Tür offen) 6 bis 8 Minuten in der Suppe garen. Abschmecken.'),
+    'Schenkel, grob geschnittenes Gemüse, Wasser und Salz in die Combi-Pfanne geben.|SLOW COOKING auf HI, 4 Stunden.|Fleisch herausnehmen, von den Knochen lösen und zurückgeben.|Nudeln mit ANBRATEN/SAUTIEREN Stufe 4 (Tür offen) 6 bis 8 Minuten in der Suppe garen. Abschmecken.'),
   R('wn06','slow','Rotkohl',240,'HI',4,
     '1/2 Rotkohl (ca. 600 g)|1 Apfel|1 Zwiebel|3 EL Essig|2 EL Zucker|150 ml Wasser|1 Lorbeerblatt|2 Nelken|Salz',
-    'Rotkohl fein hobeln, Apfel und Zwiebel würfeln.|Alles mit Essig, Zucker, Wasser, Lorbeer, Nelken und Salz in die Kombi-Pfanne geben und mischen.|SLOW COOKING auf HI, 4 Stunden. Einmal zwischendurch umrühren.|Abschmecken, Lorbeer und Nelken entfernen.'),
+    'Rotkohl fein hobeln, Apfel und Zwiebel würfeln.|Alles mit Essig, Zucker, Wasser, Lorbeer, Nelken und Salz in die Combi-Pfanne geben und mischen.|SLOW COOKING auf HI, 4 Stunden. Einmal zwischendurch umrühren.|Abschmecken, Lorbeer und Nelken entfernen.'),
   R('wn07','slow','Rinderrouladen',480,'LO',4,
     '4 Rinderrouladen|4 TL Senf|4 Scheiben Speck|2 Gewürzgurken|1 Zwiebel|500 ml Brühe|1 EL Tomatenmark|Salz und Pfeffer',
     'Rouladen salzen, pfeffern und mit Senf bestreichen.|Mit Speck, Zwiebelstreifen und Gurkenstücken belegen, aufrollen und mit Rouladennadeln fixieren.|Mit ANBRATEN/SAUTIEREN Stufe 5 rundum anbraten, Tomatenmark kurz mitrösten, mit Brühe aufgießen.|Tür schließen, SLOW COOKING auf LO, 8 Stunden.|Soße nach Wunsch mit etwas angerührter Stärke binden (Stufe 4, Tür offen).'),
@@ -587,7 +587,7 @@ START_RECIPES.push(
 /* ========== Geräte und Allgemein-Kategorien ========== */
 // Gerätearten sind die Tabs oben. Darin stehen die Marken und Modelle.
 const DEVICE_TYPES = [
-  { id: 'kombi', name: 'Kombi-Geräte', short: 'Combi', sort: 1 }, // short: Name im Knopf „Alle …“
+  { id: 'kombi', name: 'Combi-Geräte', short: 'Combi', sort: 1 }, // short: Name im Knopf „Alle …“
   { id: 'slush', name: 'Slush-Eis',    sort: 2 }
 ];
 const DEVICES = [

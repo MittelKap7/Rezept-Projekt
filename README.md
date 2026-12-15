@@ -4,7 +4,7 @@ Eine einfache Rezept-App für die Familie, mit Rezepten für den Ninja Combi 12-
 Reines HTML, CSS und JavaScript, kein Build-Schritt nötig. Live: https://mittelkap7.github.io/Rezept-Projekt/
 
 ## Aufbau
-- Tabs oben: **Allgemein** (alle Rezepte, sortiert nach Fleisch, Gemüse, Kuchen …) und je eine **Geräte-Art** (Kombi-Geräte, Slush-Eis …). Unter einer Geräte-Art stehen Marke und Modell, darunter nur dessen Programme.
+- Tabs oben: **Allgemein** (alle Rezepte, sortiert nach Fleisch, Gemüse, Kuchen …) und je eine **Geräte-Art** (Combi-Geräte, Slush-Eis …). Unter einer Geräte-Art stehen Marke und Modell, darunter nur dessen Programme.
 - **+ Geräte**: Jeder wählt selbst, welche Geräte er hat (wie Rollen). Fehlende Geräte kann man eintragen.
 - **Benutzer**: Jeder erstellt sich einen Benutzer mit Namen. Favoriten, Geräte-Auswahl und App-Name sind pro Benutzer, Rezepte für alle.
 - **Teilen** (oben): schickt den Link zur Installations-Seite `installieren.html`.
