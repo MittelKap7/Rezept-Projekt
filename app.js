@@ -452,6 +452,23 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 
 /* ---------- Start ---------- */
 state = loadState();
+// Neue Startrezepte (aus Updates) automatisch ergänzen. Was du gelöscht hast, kommt nicht wieder.
+(function () {
+  var v1max = { h: 11, g: 6, b: 7, k: 7, d: 5, s: 3 }; // Rezepte der ersten Version
+  var seen = state.seenStart;
+  if (!seen) {
+    seen = START_RECIPES.filter(function (r) { return parseInt(r.id.slice(1), 10) <= (v1max[r.id[0]] || 0); }).map(function (r) { return r.id; });
+  }
+  var have = {}; state.recipes.forEach(function (r) { have[r.id] = 1; });
+  var hasNinja = state.devices.some(function (d) { return d.id === 'ninja'; });
+  if (hasNinja) {
+    START_RECIPES.forEach(function (r) {
+      if (seen.indexOf(r.id) < 0 && !have[r.id]) state.recipes.push(Object.assign({}, r));
+    });
+  }
+  state.seenStart = START_RECIPES.map(function (r) { return r.id; });
+  save();
+})();
 // Startrezepte bekommen ihr mitgeliefertes Foto, falls sie noch keins haben.
 state.recipes.forEach(function (r) {
   if (r.start && !r.img && typeof PHOTO_IDS !== 'undefined' && PHOTO_IDS.indexOf(r.id) >= 0) r.img = 'img/' + r.id + '.jpg';
