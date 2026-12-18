@@ -7,7 +7,7 @@
    Anbraten/Sautieren Stufe 1–5 (Tür offen), Slow Cooking LO 6–12 Std. / HI 4–12 Std.
    Zeiten, Temperaturen und Wassermengen sind Richtwerte. */
 
-const NINJA_DATA_VERSION = 18;
+const NINJA_DATA_VERSION = 19;
 
 const START_CATS = [
   { id: 'heiss',  name: 'Heißluft-Frittieren', color: '#C8553D' },
