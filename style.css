@@ -320,11 +320,11 @@ a.btn { text-decoration: none; }
 /* ---------- Handy: Kategorien in 4 Reihen, seitwärts wischen ---------- */
 @media (max-width: 600px) {
   .chips { gap: 6px; padding: 8px 0 10px; }
-  .crow { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); justify-content: start; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 14px 6px;
+  .crow { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); justify-content: start; justify-items: start; align-items: center; gap: 6px; overflow-x: auto; padding: 24px 14px 6px; position: relative;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
   .crow::-webkit-scrollbar { display: none; }
-  .clabel { grid-row: 1 / span 4; width: 4.2em; align-self: start; margin: 4px 4px 0 0; font-size: .85rem; line-height: 1.25; }
+  .clabel { position: absolute; top: 2px; left: 14px; margin: 0; font-size: .85rem; white-space: nowrap; }
   .chip { min-height: 38px; padding: 3px 11px; font-size: .88rem; white-space: nowrap; }
   .chip .count { display: none; }
 }
