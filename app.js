@@ -574,20 +574,32 @@ function renderChips() {
     return '<button class="chip' + (on ? ' on' : '') + '" data-a="' + a + '" data-id="' + esc(id) + '" aria-pressed="' + !!on + '">' + esc(name) + ' <span class="count">' + n + '</span></button>';
   };
   var forGen = list.filter(function (r) { return passes(r, 'gen'); });
-  var h = '<div class="crow"><span class="clabel">Was kochst du?</span>' +
-    chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) +
-    chip('favf', '', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length, ui.fav) +
-    gens.map(function (c) {
-      var n = forGen.filter(function (r) { return r.gen === c.id; }).length;
-      // Nur Gruppen zeigen, für die es hier Rezepte gibt (beim Slush-Eis z. B. nur Getränke).
-      if (!n && !isIn(ui.gens, c.id) && !list.some(function (r) { return r.gen === c.id; })) return '';
-      return chip('gen', c.id, c.name, n, isIn(ui.gens, c.id));
-    }).join('') + '</div>';
+  // Am Handy werden die Knöpfe auf 4 Reihen verteilt (ähnlich lang), am PC laufen sie normal um.
+  var pack = function (label, items) {
+    var rows = [[], [], [], []], w = [0, 0, 0, 0];
+    items.forEach(function (it) {
+      var k = w.indexOf(Math.min.apply(null, w));
+      rows[k].push(it.html); w[k] += it.name.length + 5;
+    });
+    return '<div class="crow"><span class="clabel">' + label + '</span><div class="rows">' +
+      rows.filter(function (r) { return r.length; }).map(function (r) { return '<div class="r">' + r.join('') + '</div>'; }).join('') + '</div></div>';
+  };
+  var gi = [
+    { name: 'Alle', html: chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) },
+    { name: 'Favoriten', html: chip('favf', '', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length, ui.fav) }
+  ];
+  gens.forEach(function (c) {
+    var n = forGen.filter(function (r) { return r.gen === c.id; }).length;
+    // Nur Gruppen zeigen, für die es hier Rezepte gibt (beim Slush-Eis z. B. nur Getränke).
+    if (!n && !isIn(ui.gens, c.id) && !list.some(function (r) { return r.gen === c.id; })) return;
+    gi.push({ name: c.name, html: chip('gen', c.id, c.name, n, isIn(ui.gens, c.id)) });
+  });
+  var h = pack('Was kochst du?', gi);
   if (progs.length) {
     var forProg = list.filter(function (r) { return passes(r, 'prog'); });
-    h += '<div class="crow"><span class="clabel">Programm</span>' + progs.map(function (c) {
-      return chip('prog', c.id, c.name, forProg.filter(function (r) { return progOf(r) === c.id; }).length, isIn(ui.progs, c.id));
-    }).join('') + '</div>';
+    h += pack('Programm', progs.map(function (c) {
+      return { name: c.name, html: chip('prog', c.id, c.name, forProg.filter(function (r) { return progOf(r) === c.id; }).length, isIn(ui.progs, c.id)) };
+    }));
   }
   $('#chips').innerHTML = h;
 }
