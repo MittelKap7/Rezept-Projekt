@@ -5,9 +5,9 @@
 // Fotos: werden beim ersten Ansehen gespeichert und danach direkt vom Gerät geladen
 // (eigener Speicher, damit sie bei einem Update nicht neu geladen werden müssen).
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'rezepte-v36';
+const CACHE = 'rezepte-v37';
 const PHOTOS = 'rezepte-fotos-v1';
-const FILES = ['./', './index.html', './installieren.html', './style.css', './app.js', './zutaten.js', './data.js', './data-mehr.js', './data-mehr2.js', './data-mehr3.js', './data-mehr4.js', './data-mehr5.js', './data-mehr6.js', './data-mehr7.js', './data-mehr8.js', './config.js', './cloud.js', './manifest.webmanifest',
+const FILES = ['./', './index.html', './installieren.html', './style.css', './app.js', './zutaten.js', './data.js', './data-mehr.js', './data-mehr2.js', './data-mehr3.js', './data-mehr4.js', './data-mehr5.js', './data-mehr6.js', './data-mehr7.js', './data-mehr8.js', './data-mehr9.js', './config.js', './cloud.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/icon-180.png'];
 
 self.addEventListener('install', function (e) {
