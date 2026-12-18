@@ -78,7 +78,8 @@ svg.i { width: 1.2em; height: 1.2em; vertical-align: -.22em; fill: none; stroke:
 .tab.add { color: var(--primary); border-style: dashed; box-shadow: none; }
 
 /* ---------- Suche ---------- */
-.searchbar { padding: 8px 18px 4px; }
+.searchbar { padding: 8px 18px 4px; display: flex; gap: 10px; align-items: center; }
+.searchbar label { flex: 1; min-width: 0; }
 .searchbar label { position: relative; display: block; }
 .searchbar svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--muted); pointer-events: none; }
 .searchbar input {
@@ -330,3 +331,10 @@ a.btn { text-decoration: none; }
   .chip { min-height: 38px; min-width: 4.4em; padding: 3px 9px; font-size: .88rem; white-space: nowrap; }
   .chip .count { display: none; }
 }
+
+/* Favoriten-Knopf neben der Suche */
+.searchbar .favtoggle { flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh-sm); color: var(--primary); }
+.searchbar .favtoggle svg { position: static; transform: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; color: currentColor; }
+.searchbar .favtoggle.on { background: var(--primary); color: #fff; }
+.searchbar .favtoggle.on svg { fill: currentColor; }
+.searchbar .favtoggle:active { transform: translate(2px, 2px); box-shadow: none; }

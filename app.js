@@ -585,8 +585,7 @@ function renderChips() {
       rows.filter(function (r) { return r.length; }).map(function (r) { return '<div class="r">' + r.join('') + '</div>'; }).join('') + '</div></div>';
   };
   var gi = [
-    { name: 'Alle', html: chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) },
-    { name: 'Favoriten', html: chip('favf', '', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length, ui.fav) }
+    { name: 'Alle', html: chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) }
   ];
   gens.forEach(function (c) {
     var n = forGen.filter(function (r) { return r.gen === c.id; }).length;
@@ -602,6 +601,7 @@ function renderChips() {
     }));
   }
   $('#chips').innerHTML = h;
+  var fb = $('#favToggle'); if (fb) { fb.classList.toggle('on', !!ui.fav); fb.setAttribute('aria-pressed', String(!!ui.fav)); }
 }
 function filtered() {
   var q = ui.q.trim().toLowerCase();
