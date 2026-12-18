@@ -581,11 +581,18 @@ function renderChips() {
       var k = w.indexOf(Math.min.apply(null, w));
       rows[k].push(it.html); w[k] += it.name.length + 5;
     });
-    return '<div class="crow"><span class="clabel">' + label + '</span><div class="rows">' +
-      rows.filter(function (r) { return r.length; }).map(function (r) { return '<div class="r">' + r.join('') + '</div>'; }).join('') + '</div></div>';
+    var phone = items.filter(function (it) { return !it.deskOnly; }).length === items.length ? rows : (function () {
+      var rr = [[], [], [], []], ww = [0, 0, 0, 0];
+      items.filter(function (it) { return !it.deskOnly; }).forEach(function (it) { var k = ww.indexOf(Math.min.apply(null, ww)); rr[k].push(it.html); ww[k] += it.name.length + 5; });
+      return rr;
+    })();
+    return '<div class="crow flat"><span class="clabel">' + label + '</span>' + items.map(function (it) { return it.html; }).join('') + '</div>' +
+      '<div class="crow packed"><span class="clabel">' + label + '</span><div class="rows">' +
+      phone.filter(function (r) { return r.length; }).map(function (r) { return '<div class="r">' + r.join('') + '</div>'; }).join('') + '</div></div>';
   };
   var gi = [
-    { name: 'Alle', html: chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) }
+    { name: 'Alle', html: chip('allf', '', 'Alle', list.length, !ui.gens.length && !ui.progs.length && !ui.fav) },
+    { name: 'Favoriten', deskOnly: true, html: chip('favf', '', 'Favoriten', list.filter(function (r) { return F[r.id]; }).length, ui.fav) }
   ];
   gens.forEach(function (c) {
     var n = forGen.filter(function (r) { return r.gen === c.id; }).length;

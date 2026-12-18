@@ -319,10 +319,13 @@ a.btn { text-decoration: none; }
 }
 
 /* Kategorien: am PC laufen die Knöpfe normal um, am Handy liegen sie in 4 Reihen zum Seitwärts-Wischen */
-.crow .rows, .crow .r { display: contents; }
+.crow.packed { display: none; }
+.searchbar .favtoggle { display: none; }
 @media (max-width: 600px) {
   .chips { gap: 6px; padding: 8px 0 10px; }
-  .crow { display: block; overflow-x: auto; padding: 24px 14px 6px; position: relative; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  .crow.flat { display: none; }
+  .searchbar .favtoggle { display: grid; }
+  .crow.packed { display: block; overflow-x: auto; padding: 24px 14px 6px; position: relative; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
   .crow::-webkit-scrollbar { display: none; }
   .crow .rows { display: flex; flex-direction: column; gap: 6px; width: max-content; }
@@ -333,7 +336,7 @@ a.btn { text-decoration: none; }
 }
 
 /* Favoriten-Knopf neben der Suche */
-.searchbar .favtoggle { flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh-sm); color: var(--primary); }
+.searchbar .favtoggle { flex: none; width: 56px; height: 56px; padding: 0; place-items: center; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh-sm); color: var(--primary); }
 .searchbar .favtoggle svg { position: static; transform: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; color: currentColor; }
 .searchbar .favtoggle.on { background: var(--primary); color: #fff; }
 .searchbar .favtoggle.on svg { fill: currentColor; }
