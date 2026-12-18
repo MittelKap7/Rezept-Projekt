@@ -316,3 +316,14 @@ a.btn { text-decoration: none; }
   .heart svg { width: 20px; height: 20px; }
   .empty { padding: 32px 12px; }
 }
+
+/* ---------- Handy: Kategorien in einer wischbaren Zeile ---------- */
+@media (max-width: 600px) {
+  .chips { gap: 6px; padding: 8px 0 10px; }
+  .crow { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 14px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .crow::-webkit-scrollbar { display: none; }
+  .clabel { flex: 0 0 auto; margin: 0 2px 0 0; font-size: .8rem; text-transform: none; white-space: nowrap; }
+  .chip { min-height: 38px; padding: 3px 11px; font-size: .88rem; white-space: nowrap; }
+  .chip .count { display: none; }
+}
