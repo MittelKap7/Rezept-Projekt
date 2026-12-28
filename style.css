@@ -79,8 +79,8 @@ svg.i { width: 1.2em; height: 1.2em; vertical-align: -.22em; fill: none; stroke:
 
 /* ---------- Suche ---------- */
 .searchbar { padding: 8px 18px 4px; display: flex; gap: 10px; align-items: center; }
-.searchbar label { flex: 1; min-width: 0; }
-.searchbar label { position: relative; display: block; }
+.searchbar .searchform { flex: 1; min-width: 0; }
+.searchbar .searchform { position: relative; display: block; margin: 0; }
 .searchbar svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--muted); pointer-events: none; }
 .searchbar input {
   width: 100%; border: var(--bw) solid var(--ink); background: var(--paper); border-radius: var(--r);
@@ -341,4 +341,12 @@ a.btn { text-decoration: none; }
 .searchbar .favtoggle.on svg { fill: currentColor; }
 .searchbar .favtoggle:active { transform: translate(2px, 2px); box-shadow: none; }
 .searchbar .favtoggle { display: grid; }
-@media (min-width: 601px) { .searchbar label { flex: 0 1 560px; } }
+@media (min-width: 601px) { .searchbar .searchform { flex: 0 1 560px; } }
+
+/* Lupe als echter Knopf: Tippen sucht, schließt die Tastatur und springt zu den Treffern */
+.searchbar .lupe { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; color: var(--muted); cursor: pointer; border-radius: 10px; }
+.searchbar .lupe svg { position: static; transform: none; width: 24px; height: 24px; pointer-events: none; }
+.searchbar .lupe:active { color: var(--primary); }
+.searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.hits { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 1.1rem; font-weight: 700; padding: 4px 0; scroll-margin-top: 12px; }
+.hits .btn { min-height: 44px; padding: 8px 14px; font-size: 1rem; }

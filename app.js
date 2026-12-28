@@ -611,7 +611,7 @@ function renderChips() {
 }
 function filtered() {
   var q = ui.q.trim().toLowerCase();
-  return scope().filter(function (r) {
+  var list = scope().filter(function (r) {
     if (!passes(r)) return false;
     if (q) {
       var dv = devById(r.device);
@@ -620,17 +620,28 @@ function filtered() {
     }
     return true;
   });
+  // Beim Suchen zuerst die Rezepte, die das Wort im Namen haben.
+  if (q) list.sort(function (a, b) {
+    return (b.title.toLowerCase().indexOf(q) >= 0) - (a.title.toLowerCase().indexOf(q) >= 0);
+  });
+  return list;
+}
+function hitsLine(n) {
+  var q = ui.q.trim();
+  if (!q) return '';
+  return '<div class="hits" id="hits"><span>' + (n === 1 ? '1 Treffer' : n + ' Treffer') + ' für „' + esc(q) + '“</span>' +
+    '<button class="btn ghost" data-a="clearq">✕ Suche löschen</button></div>';
 }
 function renderGrid() {
   var list = filtered(), F = favs(), d = curDev(), t = curType();
   if (!list.length) {
-    $('#grid').innerHTML = '<div class="empty">' + (ui.q ? 'Nichts gefunden. Versuch es mit einem anderen Wort.' :
+    $('#grid').innerHTML = hitsLine(0) + '<div class="empty">' + (ui.q ? 'Nichts gefunden. Versuch es mit einem anderen Wort.' :
       ui.fav ? 'Hier noch keine Favoriten. Tippe bei einem Rezept auf das Herz.' :
         ui.gens.length || ui.progs.length ? 'Dazu gibt es hier noch nichts. Tippe oben auf „Alle“.' :
           'Hier ist noch nichts. Tippe unten auf „Neues Rezept“.') + '</div>';
     return;
   }
-  $('#grid').innerHTML = list.map(function (r) {
+  $('#grid').innerHTML = hitsLine(list.length) + list.map(function (r) {
     var meta = [], dv = devById(r.device);
     if (r.time) meta.push(fmtTime(r.time));
     if (r.temp) meta.push(esc(r.temp));
@@ -1002,6 +1013,7 @@ var actions = {
   tab: function (el) { ui.tab = el.dataset.id; clearFilter(); saveUi(); render(); },
   model: function (el) { var t = curType(); if (t) ui.dev[t.id] = el.dataset.id; clearFilter(); saveUi(); render(); },
   allf: function () { clearFilter(); renderChips(); renderGrid(); },
+  clearq: function () { ui.q = ''; $('#q').value = ''; renderGrid(); $('#q').focus(); },
   favf: function () { ui.fav = !ui.fav; renderChips(); renderGrid(); },
   gen: function (el) { var i = ui.gens.indexOf(el.dataset.id); if (i >= 0) ui.gens.splice(i, 1); else ui.gens.push(el.dataset.id); renderChips(); renderGrid(); },
   prog: function (el) { var i = ui.progs.indexOf(el.dataset.id); if (i >= 0) ui.progs.splice(i, 1); else ui.progs.push(el.dataset.id); renderChips(); renderGrid(); },
@@ -1188,6 +1200,15 @@ document.addEventListener('change', function (e) {
   if (t.id === 'showPw') $('#pw').type = t.checked ? 'text' : 'password';
 });
 $('#q').addEventListener('input', function (e) { ui.q = e.target.value; renderGrid(); });
+// Lupe oder „Suchen“ auf der Tastatur: Tastatur schließen und zu den Treffern springen.
+$('#searchForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var inp = $('#q');
+  if (!inp.value.trim()) { inp.focus(); return; }
+  ui.q = inp.value; renderGrid();
+  inp.blur();
+  setTimeout(function () { var h = $('#hits'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
+});
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
