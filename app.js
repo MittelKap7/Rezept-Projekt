@@ -609,29 +609,164 @@ function renderChips() {
   $('#chips').innerHTML = h;
   var fb = $('#favToggle'); if (fb) { fb.classList.toggle('on', !!ui.fav); fb.setAttribute('aria-pressed', String(!!ui.fav)); }
 }
+/* ---------- Suche: verzeiht Umlaute und kleine Tippfehler ----------
+   „Knodel“ findet „Knödel“, „Chorros“ findet „Churros“. Wenn nichts genau passt,
+   sucht die App ähnliche Wörter und fragt „Meintest du …?“. */
+var searchInfo = { fuzzy: false, sugg: '' };
+var hayCache = new WeakMap();
+function normText(s) {
+  return String(s || '').toLowerCase()
+    .replace(/ß/g, 'ss').replace(/ä|ae/g, 'a').replace(/ö|oe/g, 'o').replace(/ü|ue/g, 'u')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function recipeHay(r) {
+  var dv = devById(r.device);
+  var tags = (window.SEARCH_TAGS && window.SEARCH_TAGS[r.id]) || '';
+  var src = [r.title, r.fn, dv ? dv.name : '', tags].concat(r.ing || []).join(' ');
+  var c = hayCache.get(r);
+  if (!c || c.src !== src) {
+    var text = normText(src), seen = {};
+    c = { src: src, text: text, title: normText(r.title), words: text.split(' ').filter(function (w) { if (w.length < 3 || seen[w]) return false; return (seen[w] = true); }) };
+    hayCache.set(r, c);
+  }
+  return c;
+}
+function allowedTypos(w) { return w.length <= 3 ? 0 : w.length <= 5 ? 1 : 2; }
+// Wie viele Buchstaben muss man ändern, damit q irgendwo in t vorkommt? (q darf Teil von t sein)
+function partDist(q, t) {
+  var m = q.length, n = t.length, prev = new Array(n + 1), cur = new Array(n + 1), i, j;
+  for (j = 0; j <= n; j++) prev[j] = 0;
+  for (i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (q[i - 1] === t[j - 1] ? 0 : 1));
+    var tmp = prev; prev = cur; cur = tmp;
+  }
+  return Math.min.apply(null, prev);
+}
+// Abstand zwischen zwei ganzen Wörtern (für den Vorschlag).
+function wordDist(a, b) {
+  var m = a.length, n = b.length, prev = [], cur = [], i, j;
+  for (j = 0; j <= n; j++) prev[j] = j;
+  for (i = 1; i <= m; i++) {
+    cur = [i];
+    for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+// Bester Abstand eines Suchworts in einem Rezept (99 = passt nicht).
+function fuzzyScore(qw, words) {
+  var max = allowedTypos(qw), best = 99;
+  if (!max) return best;
+  for (var i = 0; i < words.length && best > 0; i++) {
+    var w = words[i];
+    if (w.length < qw.length - max) continue;
+    var d = partDist(qw, w);
+    if (d < best) best = d;
+  }
+  return best <= max ? best : 99;
+}
+// Vorschlag „Meintest du …?“ aus den Wörtern der Rezeptnamen.
+function suggestQuery(qwords, list) {
+  var vocab = {};
+  list.forEach(function (r) {
+    String(r.title || '').split(/[^A-Za-zÄÖÜäöüßéèê]+/).forEach(function (w) {
+      if (w.length >= 3) { var k = normText(w); if (!vocab[k]) vocab[k] = w; }
+    });
+  });
+  var keys = Object.keys(vocab), changed = false;
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  // Die Wörter so, wie sie eingetippt wurden (für Wörter, die richtig sind).
+  var orig = String(ui.q).trim().split(/[^A-Za-zÄÖÜäöüßÀ-ÿ0-9]+/).filter(Boolean);
+  if (orig.length !== qwords.length) orig = [];
+  var out = qwords.map(function (qw, i) {
+    var max = allowedTypos(qw);
+    if (!max || keys.some(function (k) { return k.indexOf(qw) >= 0; }) ||
+        list.some(function (r) { return recipeHay(r).text.indexOf(qw) >= 0; })) return vocab[qw] || orig[i] || qw;
+    // a) Ein ganzes Wort aus den Rezeptnamen, das fast gleich ist („Lasange“ → „Lasagne“).
+    var best = null, bestD = 99;
+    keys.forEach(function (k) {
+      if (Math.abs(k.length - qw.length) > max) return;
+      var d = wordDist(qw, k);
+      if (d < bestD || (d === bestD && best && k.length < best.length)) { bestD = d; best = k; }
+    });
+    if (best && bestD <= max) { changed = true; return vocab[best]; }
+    // b) Ein Teil eines längeren Worts („Gulash“ → „Gulasch“ aus „Rindergulasch“).
+    //    Teile, die bis zum Wortende gehen, gewinnen („Knodl“ → „Knödel“, nicht „Knobl“ aus Knoblauch).
+    var part = null, bestS = 99, partD = 99;
+    keys.forEach(function (k) {
+      if (k.length <= qw.length) return;
+      var orig = vocab[k].toLowerCase(), same = orig.length === k.length;
+      for (var L = qw.length - 1; L <= qw.length + 1; L++) {
+        for (var s = 0; s + L <= k.length; s++) {
+          var d = wordDist(qw, k.substr(s, L));
+          if (d > max) continue;
+          var score = d * 10 - (s + L === k.length ? 4 : 0) - (L >= qw.length ? 1 : 0);
+          if (score < bestS) { bestS = score; partD = d; part = same ? orig.substr(s, L) : k.substr(s, L); }
+        }
+      }
+    });
+    if (part && partD <= max) { changed = true; return cap(part); }
+    return orig[i] || qw;
+  });
+  return changed ? out.join(' ') : '';
+}
+// Genau suchen (Umlaute egal): Jedes Suchwort muss vorkommen. Rezepte mit den Wörtern im Namen zuerst.
+function exactSearch(base, qwords) {
+  var list = base.filter(function (r) {
+    var h = recipeHay(r).text;
+    return qwords.every(function (w) { return h.indexOf(w) >= 0; });
+  });
+  var rank = function (r) { var t = recipeHay(r).title; return qwords.filter(function (w) { return t.indexOf(w) >= 0; }).length; };
+  return list.sort(function (a, b) { return rank(b) - rank(a); });
+}
 function filtered() {
-  var q = ui.q.trim().toLowerCase();
-  var list = scope().filter(function (r) {
-    if (!passes(r)) return false;
-    if (q) {
-      var dv = devById(r.device);
-      var tags = (window.SEARCH_TAGS && window.SEARCH_TAGS[r.id]) || '';
-      var hay = [r.title, r.fn, dv ? dv.name : '', tags].concat(r.ing || []).join(' ').toLowerCase();
-      if (hay.indexOf(q) < 0) return false;
+  var qn = normText(ui.q), qwords = qn ? qn.split(' ') : [];
+  searchInfo = { fuzzy: false, sugg: '', used: false };
+  var base = scope().filter(function (r) { return passes(r); });
+  if (!qwords.length) return base;
+  // 1. Genau suchen.
+  var list = exactSearch(base, qwords);
+  if (list.length) return list;
+  // 2. Nichts gefunden: Gibt es ein ähnliches Wort in den Rezeptnamen? Dann gleich danach suchen.
+  var sugg = suggestQuery(qwords, base);
+  if (sugg) {
+    var better = exactSearch(base, normText(sugg).split(' '));
+    if (better.length) { searchInfo = { fuzzy: true, sugg: sugg, used: true }; return better; }
+    sugg = ''; // Der Vorschlag findet auch nichts: nicht anzeigen.
+  }
+  // 3. Sonst: ähnliche Wörter erlauben (kleine Tippfehler).
+  var scored = [];
+  base.forEach(function (r) {
+    var c = recipeHay(r), sum = 0;
+    for (var i = 0; i < qwords.length; i++) {
+      var d = c.text.indexOf(qwords[i]) >= 0 ? 0 : fuzzyScore(qwords[i], c.words);
+      if (d === 99) return;
+      sum += d;
     }
-    return true;
+    var inTitle = qwords.every(function (w) { return fuzzyScore(w, c.title.split(' ')) < 99 || c.title.indexOf(w) >= 0; });
+    scored.push({ r: r, s: sum - (inTitle ? 0.5 : 0) });
   });
-  // Beim Suchen zuerst die Rezepte, die das Wort im Namen haben.
-  if (q) list.sort(function (a, b) {
-    return (b.title.toLowerCase().indexOf(q) >= 0) - (a.title.toLowerCase().indexOf(q) >= 0);
-  });
-  return list;
+  scored.sort(function (a, b) { return a.s - b.s; });
+  searchInfo = { fuzzy: true, sugg: sugg, used: false };
+  return scored.map(function (x) { return x.r; });
 }
 function hitsLine(n) {
   var q = ui.q.trim();
   if (!q) return '';
-  return '<div class="hits" id="hits"><span>' + (n === 1 ? '1 Treffer' : n + ' Treffer') + ' für „' + esc(q) + '“</span>' +
-    '<button class="btn ghost" data-a="clearq">✕ Suche löschen</button></div>';
+  var clear = '<button class="btn ghost" data-a="clearq">✕ Suche löschen</button>';
+  if (searchInfo.used) {
+    return '<div class="hits" id="hits"><span>' + (n === 1 ? '1 Treffer' : n + ' Treffer') + ' für „' + esc(searchInfo.sugg) + '“' +
+      '<small>Du hast „' + esc(q) + '“ geschrieben. Ich zeige dir „' + esc(searchInfo.sugg) + '“.</small></span>' + clear + '</div>';
+  }
+  if (searchInfo.fuzzy) {
+    var s = searchInfo.sugg;
+    var txt = s ? 'Meintest du <button class="sugg" data-a="sugg" data-id="' + esc(s) + '">' + esc(s) + '</button>?' :
+      'Keine genauen Treffer für „' + esc(q) + '“.';
+    return '<div class="hits" id="hits"><span>' + txt + (n ? ' <small>' + n + ' ähnliche Treffer</small>' : '') + '</span>' + clear + '</div>';
+  }
+  return '<div class="hits" id="hits"><span>' + (n === 1 ? '1 Treffer' : n + ' Treffer') + ' für „' + esc(q) + '“</span>' + clear + '</div>';
 }
 function renderGrid() {
   var list = filtered(), F = favs(), d = curDev(), t = curType();
@@ -1015,6 +1150,7 @@ var actions = {
   model: function (el) { var t = curType(); if (t) ui.dev[t.id] = el.dataset.id; clearFilter(); saveUi(); render(); },
   allf: function () { clearFilter(); renderChips(); renderGrid(); },
   clearq: function () { ui.q = ''; $('#q').value = ''; renderGrid(); $('#q').focus(); },
+  sugg: function (el) { ui.q = el.dataset.id || ''; $('#q').value = ui.q; renderGrid(); },
   favf: function () { ui.fav = !ui.fav; renderChips(); renderGrid(); },
   gen: function (el) { var i = ui.gens.indexOf(el.dataset.id); if (i >= 0) ui.gens.splice(i, 1); else ui.gens.push(el.dataset.id); renderChips(); renderGrid(); },
   prog: function (el) { var i = ui.progs.indexOf(el.dataset.id); if (i >= 0) ui.progs.splice(i, 1); else ui.progs.push(el.dataset.id); renderChips(); renderGrid(); },
