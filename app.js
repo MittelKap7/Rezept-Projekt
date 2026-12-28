@@ -615,7 +615,8 @@ function filtered() {
     if (!passes(r)) return false;
     if (q) {
       var dv = devById(r.device);
-      var hay = [r.title, r.fn, dv ? dv.name : ''].concat(r.ing || []).join(' ').toLowerCase();
+      var tags = (window.SEARCH_TAGS && window.SEARCH_TAGS[r.id]) || '';
+      var hay = [r.title, r.fn, dv ? dv.name : '', tags].concat(r.ing || []).join(' ').toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
