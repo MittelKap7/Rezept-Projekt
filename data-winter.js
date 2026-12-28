@@ -9,6 +9,9 @@
 
   var L = [
     /* ---------- Knödel ---------- */
+    N('fleisch','kn11','saut','Mehlknödel mit Speckrahmsoße und Apfelmus',50,'Stufe 3',4,
+      'Für die Knödel: 500 g Mehl (Type 405), 1 TL Backpulver, 1 TL Salz, 1 Prise Muskat, 4 Eier, 250 ml Milch|Zum Garen: 2 Liter Wasser und 1 EL Salz|Für die Soße: 200 g Speckwürfel (Dörrfleisch), 1 Zwiebel, 1 EL Mehl, 200 ml Sahne, 200 ml Milch, Pfeffer, Schnittlauch|1 Glas Apfelmus (ca. 700 g)',
+      'Mehl, Backpulver, Salz und Muskat in einer Schüssel mischen. Eier und Milch dazugeben.|Mit einem Kochlöffel kräftig schlagen, bis der Teig glatt ist und Blasen wirft. Er soll zäh und fest sein, fester als Spätzleteig. Ist er zu fest, noch 1 bis 2 EL Milch dazu. 10 Minuten ruhen lassen.|Wasser und Salz in die Combi-Pfanne gießen, ohne Gitter. ANBRATEN/SAUTIEREN auf Stufe 5, Tür offen, und das Wasser zum Kochen bringen. Schneller geht es, wenn du das Wasser im Wasserkocher vorkochst.|Auf Stufe 3 zurückschalten, das Wasser soll nur leicht sieden, nicht sprudeln.|Einen Esslöffel in das heiße Wasser tauchen, vom Teig längliche Nocken abstechen und ins Wasser gleiten lassen. Etwa 8 Knödel pro Runde, sie gehen noch auf.|15 Minuten ziehen lassen, nach 8 Minuten wenden. Zur Probe einen aufschneiden: Innen darf er nicht mehr teigig sein.|Knödel mit einem Schaumlöffel herausnehmen und in einer Schüssel mit Deckel warm halten. Die zweite Runde genauso garen.|Wasser ausgießen und die Pfanne abtrocknen.|Für die Soße ANBRATEN/SAUTIEREN auf Stufe 4, Tür offen. Speck ohne Fett 4 Minuten knusprig braten. Zwiebel fein würfeln und 2 Minuten mitbraten.|Mehl darüberstäuben und kurz unterrühren. Sahne und Milch nach und nach einrühren, aufkochen und 3 Minuten köcheln, bis die Soße sämig ist. Mit Pfeffer abschmecken, Salz braucht sie wegen des Specks meist nicht.|Knödel auf Teller legen, viel Speckrahmsoße darübergießen und mit Schnittlauch bestreuen. Apfelmus kalt dazu essen.|So isst man sie im Saarland und in der Pfalz: süß und salzig zusammen. Übrige Knödel am nächsten Tag in Scheiben schneiden und in Butter anbraten.'),
     N('fleisch','kn01','dampf','Semmelknödel mit Speckrahmsoße',45,'',4,
       SEMMELKNOEDEL + '|Für die Soße: 150 g Speckwürfel, 1 Zwiebel, 200 ml Sahne, 150 ml Fleischbrühe, 1 TL mittelscharfer Senf, 1 TL Speisestärke, Pfeffer, Schnittlauch',
       SEMMEL_SCHRITTE + '|Knödel herausnehmen und abgedeckt warm halten. Wasser aus der Combi-Pfanne gießen und die Pfanne abtrocknen.|Für die Soße ANBRATEN/SAUTIEREN auf Stufe 4, Tür offen. Speck ohne Öl 4 Minuten knusprig braten, Zwiebelwürfel 2 Minuten mitbraten.|Sahne, Brühe und Senf einrühren und aufkochen. Stärke mit 2 EL kaltem Wasser anrühren, einrühren und 2 Minuten köcheln. Mit Pfeffer abschmecken.|Knödel mit der Speckrahmsoße und Schnittlauch servieren. Dazu passt grüner Salat.'),
@@ -109,9 +112,11 @@
   // Suchwörter: „Knödel“ findet auch Klöße, „Weihnachten“ findet Plätzchen und Weihnachtsmarkt.
   var T = window.SEARCH_TAGS = window.SEARCH_TAGS || {};
   function tag(id, w) { T[id] = (T[id] ? T[id] + ' ' : '') + w; }
-  ['kn01','kn02','kn03','kn04','kn05','kn06','kn07','kn08','kn09','kn10','v045','v048','v049','s022','r007'].forEach(function (id) { tag(id, 'Knödel Klöße Klösse'); });
+  ['kn01','kn02','kn03','kn04','kn05','kn06','kn07','kn08','kn09','kn10','kn11','v045','v048','v049','s022','r007'].forEach(function (id) { tag(id, 'Knödel Klöße Klösse'); });
   ['wm01','wm02','wm03','wm04','wm05','wm06','wm07','wm08','wm09','x126','r006'].forEach(function (id) { tag(id, 'Weihnachtsmarkt Weihnachten Snack'); });
   L.forEach(function (r) { if (/^xp/.test(r.id)) tag(r.id, 'Plätzchen Kekse Weihnachten Weihnachtsplätzchen'); });
   var XMAS = /plätzchen|kekse|zimtstern|spekulatius|stollen|lebkuchen|glühwein|punsch|spritzgebäck|makronen|nussecken|bûche|weihnacht|kipferl|pfeffern|florentiner|butterplätzchen/i;
   START_RECIPES.forEach(function (r) { if (XMAS.test(r.title) && !/^xp/.test(r.id)) tag(r.id, 'Weihnachten Plätzchen Kekse'); });
 })();
+// Mehlknödel heißen je nach Gegend auch Mehlklöße oder Mehlkniedele.
+(function () { var T = window.SEARCH_TAGS; T.kn11 = (T.kn11 || '') + ' Mehlklöße Mehlkloesse Mehlkniedele Mehlknoedel Saarland Pfalz'; })();
